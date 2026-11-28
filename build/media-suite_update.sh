@@ -92,12 +92,12 @@ if [[ -n $have_updates ]]; then
         have_updates="$(grep -Ev '^(pacman|bash|msys2-runtime)$' <<< "$have_updates")"
     mapfile -t updates <<< "$have_updates"
     [[ -n $have_updates ]] && pacman -S --noconfirm --needed --overwrite "/mingw64/*" \
-        --overwrite "/mingw32/*" --overwrite "/clang64/*" --overwrite "/ucrt64/*" --overwrite "/usr/*" "${updates[@]}"
+        --overwrite "/clang64/*" --overwrite "/ucrt64/*" --overwrite "/usr/*" "${updates[@]}"
 fi
 
 # do an overall installation for potential downgrades
 pacman -Syuu --noconfirm --overwrite "/mingw64/*" \
-    --overwrite "/mingw32/*" --overwrite "/clang64/*" --overwrite "/ucrt64/*" --overwrite "/usr/*"
+    --overwrite "/clang64/*" --overwrite "/ucrt64/*" --overwrite "/usr/*"
 
 # -------------------------------------------------------------------------------
 # check packages
