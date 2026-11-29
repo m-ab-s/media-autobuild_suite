@@ -1621,7 +1621,6 @@ if { [[ $ffmpeg != no ]] &&
         do_patch "$_mingw_patches_sdl2compat/0003-Enable-static-library-support-for-Windows.patch" am
         do_patch "$_mingw_patches_sdl2compat/0004-Make-static-library-really-static-for-MinGW.patch" am
         do_patch "$_mingw_patches_sdl2compat/0001-just-build-normal.patch"
-        do_patch "$_mingw_patches_sdl2compat/0005-SDL_config_windows.h-Define-HAVE_LIBC-for-MinGW.patch"
         do_uninstall include/SDL2 lib/cmake/SDL2 bin/sdl2-config sdl2.pc \
             libSDL2{,_test,main}.la libSDL2_test.a "${_check[@]}"
         do_cmakeinstall -DUNIX=OFF -DSDL2COMPAT_TESTS=OFF -DSDL2COMPAT_STATIC=ON
