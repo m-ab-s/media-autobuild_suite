@@ -1592,7 +1592,7 @@ if { [[ $other265 = y ]] || { [[ $ffmpeg != no ]] && enabled libkvazaar; }; } &&
     extracommands=(-DBUILD_KVAZAAR_BINARY=OFF)
     [[ $standalone = y || $other265 = y ]] && extracommands=(-DBUILD_KVAZAAR_BINARY=ON)
     CFLAGS+=" -fno-asynchronous-unwind-tables" \
-        do_cmakeinstall video -DBUILD_TESTS=OFF -DGIT_SUBMODULE=OFF -DKVZ_BIT_DEPTHS=10 "${extracommands[@]}"
+        do_cmakeinstall video -DBUILD_TESTS=OFF -DGIT_SUBMODULE=OFF "${extracommands[@]}"
     grep_or_sed pthread "$LOCALDESTDIR/lib/pkgconfig/kvazaar.pc" 's/^Libs.private:.*/& -lpthread/'
     grep_or_sed 'KVZ_STATIC_LIB' "$LOCALDESTDIR/lib/pkgconfig/kvazaar.pc" \
     '/^Cflags:/a Cflags.private: -DKVZ_STATIC_LIB'
