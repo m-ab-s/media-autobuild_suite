@@ -3061,9 +3061,9 @@ if [[ $vlc == y ]]; then
     _check=("$DXSDK_DIR/fxc2.exe" "$DXSDK_DIR/d3dcompiler_47.dll")
     if do_vcs "https://github.com/mozilla/fxc2.git"; then
         do_uninstall "${_check[@]}"
-        do_patch "https://code.videolan.org/videolan/vlc/-/raw/master/contrib/src/fxc2/0001-make-Vn-argument-as-optional-and-provide-default-var.patch" am
-        do_patch "https://code.videolan.org/videolan/vlc/-/raw/master/contrib/src/fxc2/0002-accept-windows-style-flags-and-splitted-argument-val.patch" am
-        do_patch "https://code.videolan.org/videolan/vlc/-/raw/master/contrib/src/fxc2/0004-Revert-Fix-narrowing-conversion-from-int-to-BYTE.patch" am
+        do_patch "https://raw.githubusercontent.com/m-ab-s/mabs-patches/master/fxc2/0001-make-Vn-argument-as-optional-and-provide-default-var.patch" am
+        do_patch "https://raw.githubusercontent.com/m-ab-s/mabs-patches/master/fxc2/0002-accept-windows-style-flags-and-splitted-argument-val.patch" am
+        do_patch "https://raw.githubusercontent.com/m-ab-s/mabs-patches/master/fxc2/0003-Revert-Fix-narrowing-conversion-from-int-to-BYTE.patch" am
         $CXX $CFLAGS -static -static-libgcc -static-libstdc++ -o "$DXSDK_DIR/fxc2.exe" fxc2.cpp -ld3dcompiler $LDFLAGS
         cp -f "dll/d3dcompiler_47.dll" "$DXSDK_DIR/d3dcompiler_47.dll"
         do_checkIfExist
@@ -3099,10 +3099,10 @@ if [[ $vlc == y ]]; then
         do_uninstall include/QtCore share/mkspecs "${_check[@]}"
         # Enable ccache on !unix and use cygpath to fix certain issues
         do_patch "https://raw.githubusercontent.com/m-ab-s/mabs-patches/master/qtbase/0001-qtbase-mabs.patch" am
-        do_patch "https://code.videolan.org/videolan/vlc/-/raw/master/contrib/src/qt/0003-allow-cross-compilation-of-angle-with-wine.patch" am
+        do_patch "https://raw.githubusercontent.com/m-ab-s/mabs-patches/master/qtbase/0002-allow-cross-compilation-of-angle-with-wine.patch" am
         do_patch "https://raw.githubusercontent.com/m-ab-s/mabs-patches/master/qtbase/0003-Remove-wine-prefix-before-fxc2.patch" am
-        do_patch "https://code.videolan.org/videolan/vlc/-/raw/master/contrib/src/qt/0006-ANGLE-don-t-use-msvc-intrinsics-when-crosscompiling-.patch" am
-        do_patch "https://code.videolan.org/videolan/vlc/-/raw/master/contrib/src/qt/0009-Add-KHRONOS_STATIC-to-allow-static-linking-on-Windows.patch" am
+        do_patch "https://raw.githubusercontent.com/m-ab-s/mabs-patches/master/qtbase/0004-ANGLE-don-t-use-msvc-intrinsics-when-crosscompiling-.patch" am
+        do_patch "https://raw.githubusercontent.com/m-ab-s/mabs-patches/master/qtbase/0005-Add-KHRONOS_STATIC-to-allow-static-linking-on-Window.patch" am
         do_patch "https://raw.githubusercontent.com/m-ab-s/mabs-patches/master/qtbase/0006-qt_module.prf-don-t-create-libtool-if-not-unix.patch" am
         do_patch "https://raw.githubusercontent.com/m-ab-s/mabs-patches/master/qtbase/0007-qmake-Patch-win32-g-for-static-builds.patch" am
         cp -f src/3rdparty/angle/src/libANGLE/{,libANGLE}Debug.cpp
