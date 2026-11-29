@@ -3272,16 +3272,8 @@ EOF
         do_uninstall bin/plugins lib/vlc "${_check[@]}"
         _mabs_vlc=https://raw.githubusercontent.com/m-ab-s/mabs-patches/master/vlc
         do_patch "https://code.videolan.org/videolan/vlc/-/merge_requests/155.patch" am
-        do_patch "$_mabs_vlc/0001-modules-access-srt-Use-srt_create_socket-instead-of-.patch" am
-        do_patch "$_mabs_vlc/0002-modules-codec-libass-Use-ass_set_pixel_aspect-instea.patch" am
-        do_patch "$_mabs_vlc/0003-Use-libdir-for-plugins-on-msys2.patch" am
-        do_patch "$_mabs_vlc/0004-include-vlc_fixups.h-fix-iovec-is-redefined-errors.patch" am
-        do_patch "$_mabs_vlc/0005-include-vlc_common.h-fix-snprintf-and-vsnprintf-rede.patch" am
-        do_patch "$_mabs_vlc/0006-configure.ac-check-if-_WIN32_IE-is-already-defined.patch" am
-        do_patch "$_mabs_vlc/0007-modules-stream_out-rtp-don-t-redefine-E-defines.patch" am
-        do_patch "$_mabs_vlc/0008-include-vlc_codecs.h-don-t-redefine-WAVE_FORMAT_PCM.patch" am
-        do_patch "$_mabs_vlc/0009-modules-audio_filter-channel_mixer-spatialaudio-add-.patch" am
-        do_patch "$_mabs_vlc/0010-modules-access_output-don-t-put-lgpg-error-for-liveh.patch" am
+        do_patch "$_mabs_vlc/0001-Use-libdir-for-plugins-on-msys2.patch" am
+        do_patch "$_mabs_vlc/0002-include-vlc_fixups.h-fix-iovec-is-redefined-errors.patch" am
 
         do_autoreconf
         # All of the disabled are because of multiple issues both on the installed libs and on vlc's side.
