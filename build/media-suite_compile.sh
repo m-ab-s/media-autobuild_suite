@@ -1786,6 +1786,11 @@ fi
 _check=(liblcevc_dec_api.a lcevc_dec.pc LCEVC/lcevc_dec.h)
 if [[ $ffmpeg != no ]] && enabled liblcevc-dec &&
     do_vcs "$SOURCE_REPO_LCEVCDEC"; then
+    if [[ $CC =~ clang ]]; then
+        grep_or_sed errno.h src/common/include/LCEVC/common/detail/threads_win32.h \
+            '/common\/platform\.h/ a\#include <errno.h>'
+        grep_or_sed cstdlib src/api_utility/src/picture_layout.cpp '/<cassert>/ a\#include <cstdlib>'
+    fi
     do_uninstall include/LCEVC "${_check[@]}"
     do_cmakeinstall -DVN_SDK_{TRACING,METRICS,DIAGNOSTICS_ASYNC}=OFF
     do_checkIfExist
