@@ -2398,6 +2398,7 @@ if [[ $ffmpeg != no ]] && enabled libzmq &&
     do_uninstall "${_check[@]}"
     do_cmakeinstall -DUNIX=OFF -DENABLE_{DRAFTS,CLANG}=OFF -DBUILD_{SHARED,TESTS}=OFF -DWITH_{DOCS,LIBBSD}=OFF
     grep_or_sed 'ZMQ_STATIC' "$LOCALDESTDIR/lib/pkgconfig/libzmq.pc" $'/^Cflags:/a\\\nCflags.private: -DZMQ_STATIC'
+    grep_or_sed pthread "$LOCALDESTDIR/lib/pkgconfig/libzmq.pc" 's/^Libs.private:.*/& -lpthread/'
     do_checkIfExist
 fi
 
