@@ -1588,6 +1588,8 @@ _check=(libkvazaar.a kvazaar.pc kvazaar.h)
 [[ $standalone = y || $other265 = y ]] && _check+=(bin-video/kvazaar.exe)
 if { [[ $other265 = y ]] || { [[ $ffmpeg != no ]] && enabled libkvazaar; }; } &&
     do_vcs "$SOURCE_REPO_LIBKVAZAAR"; then
+    [[ $CC =~ clang ]] &&
+        grep_and_sed '-muse-unaligned-vector-move' CMakeLists.txt 's/-Wa,-muse-unaligned-vector-move //'
     do_uninstall kvazaar_version.h libkvazaar.la "${_check[@]}"
     extracommands=(-DBUILD_KVAZAAR_BINARY=OFF)
     [[ $standalone = y || $other265 = y ]] && extracommands=(-DBUILD_KVAZAAR_BINARY=ON)
