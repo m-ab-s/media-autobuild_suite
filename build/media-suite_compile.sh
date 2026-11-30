@@ -361,7 +361,7 @@ fi
 
 _deps=("$zlib_dir"/lib/libz.a)
 _check=(libxml2.a libxml2/libxml/xmlIO.h libxml-2.0.pc)
-if { enabled_any libxml2 libbluray || [[ $cyanrip = y ]] || ! mpv_disabled libbluray; } &&
+if { enabled_any libxml2 libbluray || [[ $cyanrip = y || $vlc = y ]] || ! mpv_disabled libbluray; } &&
     do_vcs "$SOURCE_REPO_LIBXML2"; then
     do_uninstall include/libxml2/libxml "${_check[@]}"
     extracommands=("-DLIBXML2_WITH_PYTHON=OFF" "-DLIBXML2_WITH_TESTS=OFF")
@@ -408,7 +408,7 @@ if [[ $ffmpeg != no ]] && enabled libaribb24; then
     fi
 fi
 
-if [[ $mpv = y ]] ||
+if [[ $mpv = y || $vlc = y ]] ||
     { [[ $ffmpeg != no ]] && enabled_any libass libfreetype {lib,}fontconfig libfribidi; }; then
     do_pacman_remove python-rst2pdf
     do_pacman_remove freetype fontconfig harfbuzz fribidi
@@ -512,7 +512,7 @@ if [[ $curl = y ]] || { [[ $curl = n ]] && enabled libcurl; }; then
     enabled mbedtls && curl=mbedtls
 fi
 
-if enabled_any gnutls librtmp || [[ $rtmpdump = y || $curl = gnutls ]]; then
+if enabled_any gnutls librtmp || [[ $rtmpdump = y || $curl = gnutls || $vlc = y ]]; then
     do_pacman_install nettle
     grep_and_sed '__declspec(__dllimport__)' "$MINGW_PREFIX"/include/gmp.h \
         's|__declspec\(__dllimport__\)||g' "$MINGW_PREFIX"/include/gmp.h
@@ -1483,7 +1483,7 @@ fi
 
 _check=(dav1d/dav1d.h dav1d.pc libdav1d.a)
 [[ $standalone = y ]] && _check+=(bin-video/dav1d.exe)
-if { [[ $dav1d = y ]] || [[ $libavif = y ]] || { [[ $ffmpeg != no ]] && enabled libdav1d; }; } &&
+if { [[ $dav1d = y ]] || [[ $libavif = y ]] || [[ $vlc = y ]] || { [[ $ffmpeg != no ]] && enabled libdav1d; }; } &&
     do_vcs "$SOURCE_REPO_DAV1D"; then
     do_uninstall include/dav1d "${_check[@]}"
     extracommands=()
@@ -1875,7 +1875,6 @@ if [[ $ffmpeg != no ]] && enabled libzvbi &&
     cd_safe ..
     log pkgconfig make SUBDIRS=. install
     do_checkIfExist
-    unset _vlc_zvbi_patches
 fi
 
 if [[ $ffmpeg != no ]] && enabled_any frei0r ladspa; then
@@ -2401,7 +2400,7 @@ fi
 
 # This static shim resolves vulkan-1.dll at runtime
 _check=(libvulkan-1.a vulkan.pc vulkan/vulkan.h share/vulkan/registry/vk.xml)
-if { { [[ $ffmpeg != no ]] && enabled_any vulkan libplacebo; } ||
+if { [[ $vlc = y ]] || { [[ $ffmpeg != no ]] && enabled_any vulkan libplacebo; } ||
      { [[ $mpv != n ]] && ! mpv_disabled_any vulkan libplacebo; } } &&
     do_vcs "$SOURCE_REPO_VULKAN_SHIM"; then
     do_git_submodule
@@ -3050,248 +3049,81 @@ if [[ $cyanrip = y ]]; then
     fi
 fi
 
-if [[ $vlc == y ]]; then
-    do_pacman_install lib{cddb,nfs,shout,samplerate,microdns,secret} \
-        a52dec taglib gtk3 lua perl
+if [[ $vlc = y ]] && pc_exists libavcodec libavformat libswscale; then
+    do_pacman_remove libebml libmatroska libspatialaudio
+    do_pacman_install qt6-static lua sqlite taglib libdvbpsi \
+        libtiff libwebp libjpeg-turbo glib2 graphite2
+    do_pacman_install -m bison flex
 
-    # Remove useless shell scripts file that causes errors when stdout is not a tty.
-    find "$MINGW_PREFIX/bin/" -name "luac" -delete
-
-    _check=("$DXSDK_DIR/fxc2.exe" "$DXSDK_DIR/d3dcompiler_47.dll")
-    if do_vcs "https://github.com/mozilla/fxc2.git"; then
+    _check=(bin/fxc.exe bin/d3dcompiler_47.dll)
+    if do_vcs "$SOURCE_REPO_FXC2"; then
         do_uninstall "${_check[@]}"
-        do_patch "https://raw.githubusercontent.com/m-ab-s/mabs-patches/master/fxc2/0001-make-Vn-argument-as-optional-and-provide-default-var.patch" am
-        do_patch "https://raw.githubusercontent.com/m-ab-s/mabs-patches/master/fxc2/0002-accept-windows-style-flags-and-splitted-argument-val.patch" am
-        do_patch "https://raw.githubusercontent.com/m-ab-s/mabs-patches/master/fxc2/0003-Revert-Fix-narrowing-conversion-from-int-to-BYTE.patch" am
-        $CXX $CFLAGS -static -static-libgcc -static-libstdc++ -o "$DXSDK_DIR/fxc2.exe" fxc2.cpp -ld3dcompiler $LDFLAGS
-        cp -f "dll/d3dcompiler_47.dll" "$DXSDK_DIR/d3dcompiler_47.dll"
+        _mabs_fxc2=https://raw.githubusercontent.com/m-ab-s/mabs-patches/master/fxc2
+        do_patch "$_mabs_fxc2/0001-make-Vn-argument-as-optional-and-provide-default-var.patch" am
+        do_patch "$_mabs_fxc2/0002-accept-windows-style-flags-and-splitted-argument-val.patch" am
+        do_patch "$_mabs_fxc2/0003-Revert-Fix-narrowing-conversion-from-int-to-BYTE.patch" am
+        do_patch "$_mabs_fxc2/0004-add-Fo-option-to-write-the-compiled-shader-to-a-bina.patch" am
+        log build $CXX $CXXFLAGS -static -o fxc.exe fxc2.cpp -ld3dcompiler $LDFLAGS
+        do_install fxc.exe dll/d3dcompiler_47.dll bin/
         do_checkIfExist
     fi
 
-    # Taken from https://code.videolan.org/videolan/vlc/blob/master/contrib/src/qt/AddStaticLink.sh
-    _add_static_link() {
-        local PRL_SOURCE=$LOCALDESTDIR/$2/lib$3.prl LIBS
-        [[ -f $PRL_SOURCE ]] || PRL_SOURCE=$LOCALDESTDIR/$2/$3.prl
-        [[ ! -f $PRL_SOURCE ]] && return 1
-        LIBS=$(sed -e "
-            /QMAKE_PRL_LIBS =/ {
-                s@QMAKE_PRL_LIBS =@@
-                s@$LOCALDESTDIR/lib@\${libdir}@g
-                s@\$\$\[QT_INSTALL_LIBS\]@\${libdir}@g
-                p
-            }
-            d" "$PRL_SOURCE" | grep -v QMAKE_PRL_LIBS_FOR_CMAKE)
-        sed -i.bak "
-            s# -l$1# -l$3 -l$1#
-            s#Libs.private:.*#& $LIBS -L\${prefix}/$2#
-            " "$LOCALDESTDIR/lib/pkgconfig/$1.pc"
-    }
-
-    _qt_version=5.15 # Version that vlc uses
-    # $PKG_CONFIG --exists Qt5{Core,Widgets,Gui,Quick{,Widgets,Controls2},Svg}
-
-    # Qt compilation takes ages.
-    export QMAKE_CXX=$CXX QMAKE_CC=$CC
-    export MSYS2_ARG_CONV_EXCL="--foreign-types="
-    _check=(bin/qmake.exe Qt5Core.pc Qt5Gui.pc Qt5Widgets.pc)
-    if do_vcs "https://github.com/qt/qtbase.git#branch=${_qt_version:=5.15}"; then
-        do_uninstall include/QtCore share/mkspecs "${_check[@]}"
-        # Enable ccache on !unix and use cygpath to fix certain issues
-        do_patch "https://raw.githubusercontent.com/m-ab-s/mabs-patches/master/qtbase/0001-qtbase-mabs.patch" am
-        do_patch "https://raw.githubusercontent.com/m-ab-s/mabs-patches/master/qtbase/0002-allow-cross-compilation-of-angle-with-wine.patch" am
-        do_patch "https://raw.githubusercontent.com/m-ab-s/mabs-patches/master/qtbase/0003-Remove-wine-prefix-before-fxc2.patch" am
-        do_patch "https://raw.githubusercontent.com/m-ab-s/mabs-patches/master/qtbase/0004-ANGLE-don-t-use-msvc-intrinsics-when-crosscompiling-.patch" am
-        do_patch "https://raw.githubusercontent.com/m-ab-s/mabs-patches/master/qtbase/0005-Add-KHRONOS_STATIC-to-allow-static-linking-on-Window.patch" am
-        do_patch "https://raw.githubusercontent.com/m-ab-s/mabs-patches/master/qtbase/0006-qt_module.prf-don-t-create-libtool-if-not-unix.patch" am
-        do_patch "https://raw.githubusercontent.com/m-ab-s/mabs-patches/master/qtbase/0007-qmake-Patch-win32-g-for-static-builds.patch" am
-        cp -f src/3rdparty/angle/src/libANGLE/{,libANGLE}Debug.cpp
-        grep_and_sed "src/libANGLE/Debug.cpp" src/angle/src/common/gles_common.pri \
-            "s#src/libANGLE/Debug.cpp#src/libANGLE/libANGLEDebug.cpp#g"
-
-        QT5Base_config=(
-            -prefix "$LOCALDESTDIR"
-            -datadir "$LOCALDESTDIR"
-            -archdatadir "$LOCALDESTDIR"
-            -opensource
-            -confirm-license
-            -release
-            -static
-            -platform "$(
-                case $CC in
-                *clang) echo win32-clang-g++ ;;
-                *) echo win32-g++ ;;
-                esac
-            )"
-            -make-tool make
-            -qt-{libjpeg,freetype,zlib}
-            -angle
-            -no-{shared,fontconfig,pkg-config,sql-sqlite,gif,openssl,dbus,vulkan,sql-odbc,pch,compile-examples,glib,direct2d,feature-testlib}
-            -skip qtsql
-            -nomake examples
-            -nomake tests
-        )
-        if [[ $strip == y ]]; then
-            QT5Base_config+=(-strip)
-        fi
-        if [[ $ccache == y ]]; then
-            QT5Base_config+=(-ccache)
-        fi
-        # can't use regular do_configure since their configure doesn't follow
-        # standard and uses single dash args
-        log "configure" ./configure "${QT5Base_config[@]}"
-
-        do_make
-        do_makeinstall
-
-        _add_static_link Qt5Gui plugins/imageformats qjpeg
-        grep_or_sed "QtGui/$(qmake -query QT_VERSION)/QtGui" "$LOCALDESTDIR/lib/pkgconfig/Qt5Gui.pc" \
-            "s;Cflags:.*;& -I\${includedir}/QtGui/$(qmake -query QT_VERSION)/QtGui;"
-        _add_static_link Qt5Gui plugins/platforms qwindows
-        _add_static_link Qt5Widgets plugins/styles qwindowsvistastyle
-
-        cat >> "$LOCALDESTDIR/mkspecs/win32-g++/qmake.conf" <<'EOF'
-CONFIG += static
-EOF
-        do_checkIfExist
-    fi
-
-    _deps=(Qt5Core.pc)
-    _check=(Qt5Quick.pc Qt5Qml.pc)
-    if do_vcs "https://github.com/qt/qtdeclarative.git#branch=$_qt_version"; then
-        do_uninstall "${_check[@]}"
-        do_patch "https://raw.githubusercontent.com/m-ab-s/mabs-patches/master/qtdeclarative/0001-features-hlsl_bytecode_header.prf-Use-DXSDK_DIR-for-.patch" am
-        git cherry-pick 0b9fcb829313d0eaf2b496bf3ad44e5628fa43b2 > /dev/null 2>&1 ||
-            git cherry-pick --abort
-        do_qmake
-        do_makeinstall
-        _add_static_link Qt5Quick qml/QtQuick.2 qtquick2plugin
-        _add_static_link Qt5Quick qml/QtQuick/Layouts qquicklayoutsplugin
-        _add_static_link Qt5Quick qml/QtQuick/Window.2 windowplugin
-        _add_static_link Qt5Qml qml/QtQml/Models.2 modelsplugin
-        do_checkIfExist
-    fi
-
-    _deps=(Qt5Core.pc)
-    _check=(Qt5Svg.pc)
-    if do_vcs "https://github.com/qt/qtsvg.git#branch=$_qt_version"; then
-        do_uninstall "${_check[@]}"
-        do_qmake
-        do_makeinstall
-        _add_static_link Qt5Svg plugins/iconengines qsvgicon
-        _add_static_link Qt5Svg plugins/imageformats qsvg
-        do_checkIfExist
-    fi
-
-    _deps=(Qt5Core.pc Qt5Quick.pc Qt5Qml.pc)
-    _check=("$LOCALDESTDIR/qml/QtGraphicalEffects/libqtgraphicaleffectsplugin.a")
-    if do_vcs "https://github.com/qt/qtgraphicaleffects.git#branch=$_qt_version"; then
-        do_uninstall "${_check[@]}"
-        do_qmake
-        do_makeinstall
-        _add_static_link Qt5QuickWidgets qml/QtGraphicalEffects qtgraphicaleffectsplugin
-        _add_static_link Qt5QuickWidgets qml/QtGraphicalEffects/private qtgraphicaleffectsprivate
-        do_checkIfExist
-    fi
-
-    _deps=(Qt5Core.pc Qt5Quick.pc Qt5Qml.pc)
-    _check=(Qt5QuickControls2.pc)
-    if do_vcs "https://github.com/qt/qtquickcontrols2.git#branch=$_qt_version"; then
-        do_uninstall "${_check[@]}"
-        do_qmake
-        do_makeinstall
-        _add_static_link Qt5QuickControls2 qml/QtQuick/Controls.2 qtquickcontrols2plugin
-        _add_static_link Qt5QuickControls2 qml/QtQuick/Templates.2 qtquicktemplates2plugin
-        do_checkIfExist
-    fi
-
-    _check=(libspatialaudio.a spatialaudio/Ambisonics.h spatialaudio.pc)
-    if do_vcs "https://github.com/videolabs/libspatialaudio.git"; then
-        do_uninstall include/spatialaudio "${_check[@]}"
-        do_cmakeinstall
-        do_checkIfExist
-    fi
-
-    _check=(libshout.{,l}a shout.pc shout/shout.h)
-    if do_vcs "https://gitlab.xiph.org/xiph/icecast-libshout.git" libshout; then
-        do_git_submodule
-        do_uninstall "${_check[@]}"
-        do_autoreconf
-        CFLAGS+=" -include ws2tcpip.h" do_separate_confmakeinstall --disable-examples LIBS="$($PKG_CONFIG --libs openssl)"
-        do_checkIfExist
-    fi
-
-    _check=(bin/protoc.exe libprotobuf{,-lite}.a protobuf{,-lite}.pc lib/cmake/protobuf/protobuf-config.cmake)
-    if do_vcs "https://github.com/protocolbuffers/protobuf.git"; then
-        do_uninstall include/google/protobuf lib{protobuf,protobuf-lite,protoc}.la "${_check[@]}"
-        do_cmakeinstall -DUNIX=OFF -DCMAKE_CXX_STANDARD=17 -Dprotobuf_BUILD_TESTS=OFF
-        do_checkIfExist
-    fi
-
-    _check=(pixman-1.pc libpixman-1.a pixman-1/pixman.h)
-    if do_vcs "https://gitlab.freedesktop.org/pixman/pixman.git"; then
-        do_uninstall include/pixman-1 libpixman-1.la "${_check[@]}"
-        do_mesoninstall -Dtests=disabled -Ddemos=disabled
-        do_checkIfExist
-    fi
-
-    _check=(libmedialibrary.a medialibrary.pc medialibrary/IAlbum.h)
-    if do_vcs "https://code.videolan.org/videolan/medialibrary.git"; then
-        do_uninstall include/medialibrary "${_check[@]}"
-        do_mesoninstall -Dtests=disabled -Dlibvlc=disabled
-        do_checkIfExist
-    fi
-
-    _check=(libthai.pc libthai.{,l}a thai/thailib.h)
-    if do_vcs "https://github.com/tlwg/libthai.git"; then
-        do_uninstall include/thai "${_check[@]}"
-        do_autogen
-        do_separate_confmakeinstall
-        do_checkIfExist
-    fi
-
-    _check=(libebml.a ebml/ebml_export.h libebml.pc lib/cmake/EBML/EBMLTargets.cmake)
-    if do_vcs "https://github.com/Matroska-Org/libebml.git"; then
+    _check=(libebml.a ebml/ebml_export.h libebml.pc)
+    if do_vcs "$SOURCE_REPO_LIBEBML"; then
         do_uninstall include/ebml lib/cmake/EBML "${_check[@]}"
         do_cmakeinstall
         do_checkIfExist
     fi
 
-    _check=(libmatroska.a libmatroska.pc matroska/KaxTypes.h lib/cmake/Matroska/MatroskaTargets.cmake)
-    if do_vcs "https://github.com/Matroska-Org/libmatroska.git"; then
+    _check=(libmatroska.a matroska/KaxTypes.h libmatroska.pc)
+    _deps=(libebml.a)
+    if do_vcs "$SOURCE_REPO_LIBMATROSKA"; then
         do_uninstall include/matroska lib/cmake/Matroska "${_check[@]}"
         do_cmakeinstall
+        grep_or_sed MATROSKA_STATIC_DEFINE "$LOCALDESTDIR/lib/pkgconfig/libmatroska.pc" 's/^Cflags:.*/& -DMATROSKA_STATIC_DEFINE/'
         do_checkIfExist
     fi
 
-    _check=("$LOCALDESTDIR"/vlc/bin/{{c,r}vlc,vlc.exe,libvlc.dll}
-            "$LOCALDESTDIR"/vlc/libexec/vlc/vlc-cache-gen.exe
-            "$LOCALDESTDIR"/vlc/lib/pkgconfig/libvlc.pc
-            "$LOCALDESTDIR"/vlc/include/vlc/libvlc_version.h)
-    if do_vcs "https://code.videolan.org/videolan/vlc.git"; then
-        do_uninstall bin/plugins lib/vlc "${_check[@]}"
-        _mabs_vlc=https://raw.githubusercontent.com/m-ab-s/mabs-patches/master/vlc
-        do_patch "https://code.videolan.org/videolan/vlc/-/merge_requests/155.patch" am
-        do_patch "$_mabs_vlc/0001-Use-libdir-for-plugins-on-msys2.patch" am
-        do_patch "$_mabs_vlc/0002-include-vlc_fixups.h-fix-iovec-is-redefined-errors.patch" am
-
-        do_autoreconf
-        # All of the disabled are because of multiple issues both on the installed libs and on vlc's side.
-        # Maybe set up vlc_options.txt
-
-        # Can't disable shared since vlc will error out. I don't think enabling static will really do anything for us other than breaking builds.
-        create_build_dir
-        config_path=".." do_configure \
-            --prefix="$LOCALDESTDIR/vlc" \
-            --sysconfdir="$LOCALDESTDIR/vlc/etc" \
-            --{build,host,target}="$MINGW_CHOST" \
-            --enable-{shared,avcodec,merge-ffmpeg,qt,nls} \
-            --disable-{static,dbus,fluidsynth,svgdec,aom,mod,ncurses,mpg123,notify,svg,secret,telx,ssp,lua,gst-decode,nvdec} \
-            --with-binary-version="MABS" BUILDCC="$CC" \
-            CFLAGS="$CFLAGS -DGLIB_STATIC_COMPILATION -DQT_STATIC -DGNUTLS_INTERNAL_BUILD -DLIBXML_CATALOG_ENABLED" \
-            LIBS="$($PKG_CONFIG --libs libcddb regex iconv) -lwsock32 -lws2_32 -lpthread -liphlpapi"
-        do_makeinstall
+    _check=(libspatialaudio.a spatialaudio.pc spatialaudio/Ambisonics.h)
+    if do_vcs "$SOURCE_REPO_SPATIALAUDIO"; then
+        do_uninstall include/spatialaudio "${_check[@]}"
+        do_mesoninstall
         do_checkIfExist
-        PATH="$LOCALDESTDIR/vlc/bin:$PATH" "$LOCALDESTDIR/vlc/libexec/vlc/vlc-cache-gen" "$LOCALDESTDIR/vlc/lib/plugins"
+    fi
+
+    _check=(libmedialibrary.a medialibrary.pc medialibrary/IMediaLibrary.h)
+    if do_vcs "$SOURCE_REPO_MEDIALIBRARY"; then
+        do_uninstall include/medialibrary "${_check[@]}"
+        do_mesoninstall -D{libvlc,tests}=disabled
+        do_checkIfExist
+    fi
+
+    _check=(vlc/{vlc,vlc-cache-gen}.exe vlc/lib{vlc,vlccore}.dll vlc/plugins/plugins.dat)
+    _deps=(libavcodec.pc libmatroska.a libspatialaudio.a medialibrary.pc bin/fxc.exe)
+    if do_vcs "$SOURCE_REPO_VLC"; then
+        do_uninstall vlc
+        _mabs_vlc=https://raw.githubusercontent.com/m-ab-s/mabs-patches/master/vlc
+        do_patch "$_mabs_vlc/0001-qt-meson-fix-the-QT_INSTALL_BINS-lookup.patch" am
+        do_patch "$_mabs_vlc/0002-qt-meson-add-the-qtconf-option.patch" am
+        do_patch "$_mabs_vlc/0003-qt-get-QRhiImplementation-without-a-patched-Qt.patch" am
+        _qt=$(cygpath -m "$MINGW_PREFIX/qt6-static") _qtconf=$(cygpath -m "$PWD")/qt.conf
+        printf '%s\n' '[Paths]' "Prefix=$_qt" Headers=include/qt6 {Arch,Host,}Data=share/qt6 \
+            {Host,}LibraryExecutables=share/qt6/bin Plugins=share/qt6/plugins \
+            QmlImports=share/qt6/qml Translations=share/qt6/translations > qt.conf
+        printf '%s\n' '[binaries]' "qmake6 = ['$_qt/bin/qmake6.exe', '-qtconf', '$_qtconf']" > qt6.ini
+        do_wget -c -r -q "https://raw.githubusercontent.com/qt/qtbase/v$("$_qt/bin/qmake6.exe" -query QT_VERSION)/src/3rdparty/D3D12MemoryAllocator/D3D12MemAlloc.h" \
+            modules/gui/qt/D3D12MemAlloc.h
+        _cxxlib=-l:libstdc++.a
+        [[ $CC = *clang ]] && _cxxlib=-l:libc++.a
+        C_INCLUDE_PATH=$(cygpath -m "$LOCALDESTDIR/include") \
+        CFLAGS+=" -DGNUTLS_INTERNAL_BUILD" \
+        LDFLAGS+=" -L$(cygpath -m "$LOCALDESTDIR/lib") -liconv $_cxxlib" \
+            do_mesoninstall --prefix="$LOCALDESTDIR/vlc" --default-library=shared --native-file="$(cygpath -m "$PWD")/qt6.ini" \
+            -D{tests,ncurses,nsis,wix}=disabled -Dqt=enabled -Dqtconf="$_qtconf" -Dmerge-ffmpeg=true
+        find "$LOCALDESTDIR/vlc/plugins" -name '*.dll.a' -delete
+        log cachegen "$LOCALDESTDIR/vlc/vlc-cache-gen.exe" "$LOCALDESTDIR/vlc/plugins"
+        do_checkIfExist
+        unset _qt _qtconf _cxxlib
     fi
 fi
 

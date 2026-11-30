@@ -1102,13 +1102,11 @@ if [0]==[%vlcINI%] (
     echo -------------------------------------------------------------------------------
     echo.
     echo. Build VLC media player?
-    echo. Takes a long time because of qt5 and wouldn't recommend it if you
-    echo. don't have ccache enabled.
     echo. 1 = Yes
     echo. 2 = No
     echo.
-    echo. Note: compilation of VLC is currently broken, do not enable unless you know
-    echo. what you are doing.
+    echo. Note: VLC is only built together with FFmpeg and needs the qt6-static
+    echo. package from MSYS2, which takes about 3 GB.
     echo.
     echo -------------------------------------------------------------------------------
     echo -------------------------------------------------------------------------------
