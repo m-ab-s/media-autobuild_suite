@@ -1620,12 +1620,10 @@ if { [[ $ffmpeg != no ]] &&
         do_patch "$_mingw_patches_sdl2compat/0003-Enable-static-library-support-for-Windows.patch" am
         do_patch "$_mingw_patches_sdl2compat/0004-Make-static-library-really-static-for-MinGW.patch" am
         do_patch "$_mingw_patches_sdl2compat/0001-just-build-normal.patch"
+        grep_and_sed 'set\(installed_targets SDL2\)' CMakeLists.txt 's/set\(installed_targets SDL2\)/set(installed_targets)/'
         do_uninstall include/SDL2 lib/cmake/SDL2 bin/sdl2-config sdl2.pc \
             libSDL2{,_test,main}.la libSDL2_test.a "${_check[@]}"
         do_cmakeinstall -DUNIX=OFF -DSDL2COMPAT_TESTS=OFF -DSDL2COMPAT_STATIC=ON
-        # there's no option to disable building the shared library, so delete them manually
-        [[ -f "$LOCALDESTDIR"/lib/libSDL2.dll.a ]] && rm -f "$LOCALDESTDIR"/lib/libSDL2.dll.a
-        [[ -f "$LOCALDESTDIR"/bin/SDL2.dll ]] && rm -f "$LOCALDESTDIR"/bin/SDL2.dll
         do_checkIfExist
         unset _mingw_patches_sdl2compat
     fi
