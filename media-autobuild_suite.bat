@@ -147,7 +147,7 @@ soxB ffmpegB2 ffmpegUpdate ffmpegChoice ffmpegKeepLegacyOpts openh264 mp4box rtm
 cores deleteSource strip pack logging bmx standalone updateSuite av1an aom faac exhale ^
 curl cyanrip2 rav1e ripgrep dav1d libavif libheif uvg266 jq dssim gifski avs2 dovitool ^
 hdr10plustool timeStamp noMintty ccache svthevc svtav1 svtvp9 xvc jo vlc CC jpegxl jpegli vvenc vvdec ^
-zlib ffmpegPath pkgUpdateTime
+zlib ffmpegPath pkgUpdateTime pacmanMirror
 @rem re-add autouploadlogs if we find some way to upload to github directly instead
 
 set deleteIni=0
@@ -1652,6 +1652,25 @@ if %noMinttyF%==2 set "noMintty=n"
 if %noMinttyF% GTR 2 GOTO noMintty
 if %deleteINI%==1 echo.noMintty=^%noMinttyF%>>%ini%
 
+:pacmanMirror
+if [0]==[%pacmanMirrorINI%] (
+    echo -------------------------------------------------------------------------------
+    echo -------------------------------------------------------------------------------
+    echo.
+    echo. Pacman mirror to use?
+    echo. Enter the base URL that has the msys and mingw folders,
+    echo. or leave it empty to use the default MSYS2 mirror list.
+    echo.
+    echo. Example: https://repo.msys2.org
+    echo.
+    echo -------------------------------------------------------------------------------
+    echo -------------------------------------------------------------------------------
+    set "pacmanMirror="
+    set /P pacmanMirror="Pacman mirror: "
+) else set "pacmanMirror=%pacmanMirrorINI%"
+
+if %deleteINI%==1 echo.pacmanMirror=%pacmanMirror%>>%ini%
+
 rem pkgUpdateTime
 if [0]==[%pkgUpdateTimeINI%] (
     set pkgUpdateTime=86400
@@ -1711,6 +1730,12 @@ if not exist "%instdir%\msys64\msys2_shell.cmd" (
         pause
         GOTO :unpack
     )
+)
+
+rem setMirror
+if defined pacmanMirror (
+    echo.Server = %pacmanMirror%/msys/$arch/>"%instdir%\msys64\etc\pacman.d\mirrorlist.msys"
+    echo.Server = %pacmanMirror%/mingw/$repo/>"%instdir%\msys64\etc\pacman.d\mirrorlist.mingw"
 )
 
 rem getMintty
