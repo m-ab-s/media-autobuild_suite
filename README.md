@@ -132,7 +132,6 @@ For information about the compiler environment see the wiki, there you also have
         - liblc3 (git)
         - liblcevc-dec (git)
         - liblensfun (git)
-            - disabled by default
         - libmodplug (MSYS2 package)
         - libmpeghdec (git)
             - needs non-free license
