@@ -886,6 +886,23 @@ if [[ $ffmpeg != no ]] && enabled libzimg &&
     do_checkIfExist
 fi
 
+_check=(libOpenColorIO.a OpenColorIO.pc OpenColorIO/OpenColorIO.h)
+if [[ $ffmpeg != no ]] && enabled libopencolorio &&
+    do_vcs "$SOURCE_REPO_OPENCOLORIO"; then
+    do_uninstall include/OpenColorIO lib/cmake/OpenColorIO lib/OpenColorIO-deps "${_check[@]}"
+    sed -i 's/Platform::filenameToUTF(filepath), mode/Platform::filenameToUTF(filepath).c_str(), mode/' \
+        src/OpenColorIO/transforms/FileTransform.cpp
+    do_cmakeinstall -DOCIO_BUILD_{APPS,TESTS,GPU_TESTS,DOCS,PYTHON,OPENFX,JAVA}=OFF -DOCIO_INSTALL_EXT_PACKAGES=MISSING \
+        -DCMAKE_DISABLE_FIND_PACKAGE_{expat,yaml-cpp,Imath,pystring,minizip-ng}=ON
+    do_install ext/dist/lib/lib*.a lib/OpenColorIO-deps/
+    _ocio_libs=$(cd ext/dist/lib && printf '${libdir}/OpenColorIO-deps/%s ' lib*.a)
+    sed -i -e '/^Cflags:/a Cflags.private: -DOpenColorIO_SKIP_IMPORTS' \
+        -e "/^Libs:/a Requires.private: zlib\nLibs.private: $_ocio_libs-lgdi32 -lstdc++" \
+        "$LOCALDESTDIR/lib/pkgconfig/OpenColorIO.pc"
+    do_checkIfExist
+    unset _ocio_libs
+fi
+
 _check=(svt-jpegxs/SvtJpegxs{,Dec,Enc}.h libSvtJpegxs.a SvtJpegxs.pc)
 [[ $standalone = y ]] && _check+=(bin-global/SvtJpegxs{De,En}cApp.exe)
 if [[ $ffmpeg != no ]] && enabled libsvtjpegxs &&
