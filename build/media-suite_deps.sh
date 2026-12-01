@@ -105,6 +105,7 @@ SOURCE_REPO_OPUS=https://github.com/xiph/opus.git
 SOURCE_REPO_OPUSEXE=https://github.com/xiph/opus-tools.git
 SOURCE_REPO_OPUSFILE=https://github.com/xiph/opusfile.git
 SOURCE_REPO_QUIRC=https://github.com/dlbeer/quirc.git
+SOURCE_REPO_RABBITMQ=https://github.com/alanxz/rabbitmq-c.git
 SOURCE_REPO_RIPGREP=https://github.com/BurntSushi/ripgrep.git
 SOURCE_REPO_RUBBERBAND=https://github.com/breakfastquay/rubberband.git
 SOURCE_REPO_SDL=https://github.com/libsdl-org/SDL.git

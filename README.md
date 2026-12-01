@@ -142,6 +142,7 @@ For information about the compiler environment see the wiki, there you also have
         - libplacebo (git)
         - libqrencode (git)
         - libquirc (git)
+        - librabbitmq (rabbitmq-c, git)
         - librist (git)
         - librtmp (git)
             - disabled by default
