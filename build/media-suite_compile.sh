@@ -1897,6 +1897,15 @@ if [[ $ffmpeg != no ]] && enabled decklink &&
     do_checkIfExist
 fi
 
+_check=(libklvanc.a libklvanc/vanc.h)
+if [[ $ffmpeg != no ]] && enabled libklvanc &&
+    do_vcs "$SOURCE_REPO_LIBKLVANC"; then
+    do_uninstall include/libklvanc "${_check[@]}"
+    sed -i "/subdir('tools')/d" meson.build
+    do_mesoninstall
+    do_checkIfExist
+fi
+
 _check=(libvpl.a vpl.pc)
 if [[ $ffmpeg != no ]] && enabled libvpl &&
     do_vcs "$SOURCE_REPO_LIBVPL" libvpl; then
@@ -2583,6 +2592,7 @@ if [[ $ffmpeg != no ]]; then
             $'/^Cflags:/a\\\nCflags.private: -DCHROMAPRINT_NODLL'
     fi
     enabled frei0r && do_addOption --extra-libs=-lpsapi
+    enabled libklvanc && do_addOption --extra-libs=-lpthread
     enabled ladspa && do_pacman_install ladspa-sdk
     if enabled vapoursynth && pc_exists "vapoursynth"; then
         _ver=$($PKG_CONFIG --modversion vapoursynth)
