@@ -64,6 +64,7 @@ Most libs use pkg-config files to check if they exist, so for most libs in this 
     ogg
     openal
     opencl
+    opencv4
     openssl
     opus
     opusfile

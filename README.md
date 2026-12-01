@@ -137,6 +137,8 @@ For information about the compiler environment see the wiki, there you also have
         - libmpeghdec (git)
             - needs non-free license
         - liboapv (git)
+        - libopencv (git, 4.x branch)
+            - only the core and imgproc modules are built
         - libopenh264 (git)
             - only when compiling from source, which removes the royalty coverage in [Cisco's binary license](https://www.openh264.org/BINARY_LICENSE.txt)
         - libplacebo (git)
