@@ -161,6 +161,9 @@ For information about the compiler environment see the wiki, there you also have
         - libzmq (git)
         - libzvbi (git)
         - openal (git)
+        - vaapi (libva, git)
+            - requires the VA-on-D3D12 driver (vaon12_drv_video.dll from Mesa) at runtime
+            - set LIBVA_DRIVERS_PATH to the folder that contains the driver
         - vapoursynth (R82)
         - vulkan (git)
         - whisper (whisper.cpp, git)
