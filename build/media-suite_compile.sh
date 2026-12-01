@@ -139,7 +139,7 @@ do_simple_print -p '\n\t'"${orange}Starting $bits compilation of global tools${r
 
 rust_wanted=false
 if [[ "$ripgrep|$rav1e|$dssim|$libavif|$dovitool|$hdr10plustool|$av1an" = *y* ]] ||
-    [[ $gifski != n ]] || [[ $zlib = rs ]] || enabled librav1e; then
+    [[ $gifski != n ]] || [[ $zlib = rs ]] || enabled_any librav1e librsvg; then
     rust_wanted=true
 fi
 
@@ -150,7 +150,7 @@ if $rust_wanted; then
     [[ $CC =~ clang ]] && rust_target_suffix="llvm"
 fi
 
-if [[ $libavif = y ]] || [[ $dovitool = y ]] || [[ $zlib = rs ]] || enabled librav1e; then
+if [[ $libavif = y ]] || [[ $dovitool = y ]] || [[ $zlib = rs ]] || enabled_any librav1e librsvg; then
     do_pacman_install cargo-c
 fi
 
@@ -409,7 +409,7 @@ if [[ $ffmpeg != no ]] && enabled libaribb24; then
 fi
 
 if [[ $mpv = y || $vlc = y ]] ||
-    { [[ $ffmpeg != no ]] && enabled_any libass libfreetype {lib,}fontconfig libfribidi; }; then
+    { [[ $ffmpeg != no ]] && enabled_any libass libfreetype {lib,}fontconfig libfribidi librsvg; }; then
     do_pacman_remove python-rst2pdf
     do_pacman_remove freetype fontconfig harfbuzz fribidi
 
@@ -449,13 +449,14 @@ if [[ $mpv = y || $vlc = y ]] ||
     _deps=(libfreetype.a)
     _check=(libharfbuzz.a harfbuzz.pc)
     [[ $ffmpeg = sharedlibs ]] && _check+=(libharfbuzz.dll.a bin-video/libharfbuzz-{subset-,}0.dll)
+    [[ $ffmpeg != no ]] && enabled librsvg && _check+=(harfbuzz/hb-directwrite.h)
     if do_vcs "$SOURCE_REPO_HARFBUZZ"; then
         do_pacman_install ragel
         do_uninstall include/harfbuzz "${_check[@]}" libharfbuzz{-subset,}.la
         extracommands=(-D{glib,gobject,cairo,icu,tests,introspection,docs,benchmark}"=disabled")
         [[ $ffmpeg = sharedlibs ]] && extracommands+=(--default-library=both)
+        [[ $ffmpeg != no ]] && enabled librsvg && extracommands+=(-Ddirectwrite=enabled)
         do_mesoninstall global "${extracommands[@]}"
-        # directwrite shaper doesn't work with mingw headers, maybe too old
         [[ $ffmpeg = sharedlibs ]] && do_install "$LOCALDESTDIR"/bin-global/libharfbuzz-{subset-,}0.dll bin-video/
         do_checkIfExist
         unset extracommands
@@ -768,6 +769,16 @@ if [[ $ffmpeg != no ]] && enabled libquirc &&
     do_make libquirc.a CFLAGS="$CFLAGS -fPIC" SDL_CFLAGS=
     do_install libquirc.a
     do_install lib/quirc.h quirc.h
+    do_checkIfExist
+fi
+
+_check=(librsvg-2.a librsvg-2.0.pc librsvg-2.0/librsvg/rsvg.h)
+if [[ $ffmpeg != no ]] && enabled librsvg &&
+    do_vcs "$SOURCE_REPO_LIBRSVG"; then
+    do_pacman_install cairo pango glib2
+    do_uninstall include/librsvg-2.0 "${_check[@]}"
+    HOST_PKG_CONFIG=pkgconf PKG_CONFIG_ALL_STATIC=1 \
+        do_mesoninstall -D{introspection,pixbuf,pixbuf-loader,docs,vala,avif,rsvg-convert}=disabled -Dtests=false
     do_checkIfExist
 fi
 
@@ -2591,10 +2602,12 @@ if [[ $ffmpeg != no ]]; then
         unset _ver
     fi
     disabled autodetect && enabled iconv && do_addOption --extra-libs=-liconv
-    if enabled cairo; then
+    if enabled_any cairo librsvg; then
         do_pacman_install cairo
         grep_or_sed ole32 "$MINGW_PREFIX"/lib/pkgconfig/cairo.pc \
             's/-lwindowscodecs/& -lole32/'
+        grep_or_sed stdc++ "$MINGW_PREFIX"/lib/pkgconfig/cairo.pc \
+            's/^Libs.private:.*/& -lstdc++/'
         do_addOption --extra-cflags=-DCAIRO_COMPILATION
     fi
 

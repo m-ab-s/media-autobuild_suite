@@ -48,6 +48,7 @@ Most libs use pkg-config files to check if they exist, so for most libs in this 
     libpng
     libpsl
     librav1e
+    librsvg-2.0
     librtmp
     libtiff-4
     liburiparser
