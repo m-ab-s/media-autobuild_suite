@@ -167,6 +167,10 @@ For information about the compiler environment see the wiki, there you also have
             - requires a whisper.cpp model file at runtime
             - uses Vulkan for GPU acceleration if vulkan is enabled
     - Full shared dependencies (in addition to Full)
+        - libtensorflow (official binaries, 2.18.1)
+            - disabled by default
+            - requires tensorflow.dll (about 950 MB), which is installed next to ffmpeg.exe
+            - 2.18.1 is the last version with Windows binaries
         - libopenh264 (official binaries)
             - disabled by default
             - OpenH264 Video Codec provided by Cisco Systems, Inc.
