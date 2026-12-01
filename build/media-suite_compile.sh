@@ -795,6 +795,24 @@ if [[ $ffmpeg != no ]] && enabled opencl; then
     fi
 fi
 
+if [[ $ffmpeg != no ]] && enabled libonnxruntime; then
+    do_simple_print "${orange}FFmpeg will depend on onnxruntime.dll$reset"
+    _ortver=1.32.0
+    _check=(onnxruntime_c_api.h libonnxruntime.a bin-video/onnxruntime.dll)
+    if files_exist "${_check[@]}" &&
+        get_dll_version "$LOCALDESTDIR/bin-video/onnxruntime.dll" | grep -Fq "$_ortver"; then
+        do_print_status "onnxruntime $_ortver" "$green" "Up-to-date"
+    elif do_wget "https://api.nuget.org/v3-flatcontainer/microsoft.ml.onnxruntime/$_ortver/microsoft.ml.onnxruntime.$_ortver.nupkg" \
+        "onnxruntime-$_ortver.zip"; then
+        do_uninstall "${_check[@]}"
+        do_install build/native/include/*.h include/
+        do_install runtimes/win-x64/native/onnxruntime.lib libonnxruntime.a
+        do_install runtimes/win-x64/native/onnxruntime.dll bin-video/
+        do_checkIfExist
+    fi
+    unset _ortver
+fi
+
 if { [[ $ffmpeg != no || $standalone = y ]] && enabled libtesseract; } ||
     ! mpv_disabled libarchive; then
     do_pacman_install libarchive
