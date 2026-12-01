@@ -2584,6 +2584,10 @@ if [[ $ffmpeg != no ]]; then
     fi
     enabled frei0r && do_addOption --extra-libs=-lpsapi
     enabled ladspa && do_pacman_install ladspa-sdk
+    if enabled libjack; then
+        do_simple_print "${orange}FFmpeg will depend on libjack64.dll from JACK2$reset"
+        do_pacman_install jack2
+    fi
     if enabled vapoursynth && pc_exists "vapoursynth"; then
         _ver=$($PKG_CONFIG --modversion vapoursynth)
         do_simple_print "${green}Compiling FFmpeg with Vapoursynth R${_ver}${reset}"

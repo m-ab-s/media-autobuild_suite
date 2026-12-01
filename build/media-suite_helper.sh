@@ -870,7 +870,7 @@ do_changeFFmpegConfig() {
     do_print_progress Changing options to comply to "$license"
     # if w32threads is disabled, pthreads is used and needs this cflag
     # decklink includes zvbi, which requires pthreads
-    if disabled w32threads || enabled pthreads || enabled_all decklink libzvbi || enabled libvmaf; then
+    if disabled w32threads || enabled pthreads || enabled_all decklink libzvbi || enabled_any libjack libvmaf; then
         do_removeOption --enable-w32threads
         do_addOption --disable-w32threads
     fi
