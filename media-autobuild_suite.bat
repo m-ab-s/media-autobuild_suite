@@ -1367,7 +1367,7 @@ if [0]==[%zlib2INI%] (
     echo. 1 = Yes, build zlib
     echo. 2 = Yes, build zlib (Chromium fork^)
     echo. 3 = Yes, build zlib-ng
-    echo. 4 = Yes, build zlib-rs
+    echo. 4 = Yes, build zlib-rs [Unstable, known issues]
     echo. 5 = No, use msys2 package when needed [Recommended]
     echo.
     echo. If "standalone=y", then minizip will be built alongside zlib.
