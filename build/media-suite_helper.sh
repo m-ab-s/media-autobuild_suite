@@ -2256,14 +2256,20 @@ grep_and_sed() {
 }
 
 do_cmake_targets_error_to_warning() {
-    local targetsfile
+    local cmake_dir="$MINGW_PREFIX/lib/cmake"
+    local -a targets_files
     if [[ "$1" == *".cmake" ]]; then
-        targetsfile="$MINGW_PREFIX/lib/cmake/$1"
+        targets_files=("$cmake_dir/$1")
     else
-        targetsfile="$MINGW_PREFIX/lib/cmake/$1/$1Targets.cmake"
+        local targets_base="$cmake_dir/$1/$1Targets"
+        targets_files=("$targets_base.cmake")
+        # Some packages export shared targets separately.
+        if [[ -f ${targets_base}_shared.cmake ]]; then
+            targets_files+=("${targets_base}_shared.cmake")
+        fi
     fi
     sed -i 's;message(FATAL_ERROR "The imported target;message(WARNING "The imported target;' \
-        "${targetsfile}"
+        "${targets_files[@]}"
 }
 
 fix_cmake_crap_exports() {
