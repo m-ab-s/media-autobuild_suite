@@ -155,7 +155,7 @@ if [[ $libavif = y ]] || [[ $dovitool = y ]] || [[ $zlib = rs ]] || enabled libr
 fi
 
 _check=(libz.a zlib.pc)
-_zlib_uninstall=(lib/cmake/{zlib,minizip} z{conf,lib,lib_name_mangling}.h chromeconf.h include/minizip libminizip.{,l}a minizip.pc)
+_zlib_uninstall=(lib/cmake/{zlib,minizip} z{conf,lib,lib_name_mangling}.h chromeconf.h include/minizip libzs.a libminizip.{,l,s}a minizip.pc)
 if [[ $zlib = n ]]; then
     # uninstall existing zlib files, if the user switched from building zlib to using the msys2 package
     do_uninstall "${_check[@]}" "${_zlib_uninstall[@]}"
@@ -165,17 +165,19 @@ else
     if [[ $zlib = y ]]; then
         [[ $standalone = y ]] && _check+=(bin-global/mini{,un}zip.exe)
         if do_vcs "$SOURCE_REPO_ZLIB"; then
-            do_uninstall "${_check[@]}" "${_zlib_uninstall[@]}"
-            sed -i 's; -L${sharedlibdir};;' zlib.pc.in
-            do_cmakeinstall -DZLIB_BUILD_{TESTING,SHARED}=OFF -DZLIB_INSTALL_COMPAT_DLL=OFF
+            zlib_patches=https://raw.githubusercontent.com/msys2/MINGW-packages/master/mingw-w64-zlib
+            do_patch "$zlib_patches/01-no-extra-suffix-for-static-library.patch"
+            extracommands=()
             if [[ $standalone = y ]]; then
-                cd_safe ../contrib/minizip
-                sed -i 's/Libs.private.*/& -lbz2/' minizip.pc.in
-                do_autoreconf
-                CFLAGS+=" -DHAVE_BZIP2" do_separate_confmakeinstall global --enable-demos LIBS="-lbz2"
+                do_pacman_install bzip2
+                do_patch "$zlib_patches/08-Add-bzip2-library-to-pkg-config-file.patch"
+                sed -Ei 's/(OUTPUT_NAME mini(un)?zip)static\)/\1)/' contrib/minizip/CMakeLists.txt
+                extracommands=(global -DZLIB_BUILD_MINIZIP=ON -DMINIZIP_ENABLE_BZIP2=ON)
             fi
-            [[ -f "$LOCALDESTDIR"/lib/libzs.a ]] && mv -f "$LOCALDESTDIR"/lib/libz{s,}.a
+            do_uninstall "${_check[@]}" "${_zlib_uninstall[@]}"
+            do_cmakeinstall "${extracommands[@]}" -DZLIB_BUILD_{TESTING,SHARED}=OFF
             do_checkIfExist
+            unset zlib_patches extracommands
         fi
     elif [[ $zlib = chromium ]]; then
         [[ $standalone = y ]] && _check+=(bin-global/mini{,g}zip.exe)
@@ -195,11 +197,11 @@ else
         [[ $standalone = y ]] && _check+=(bin-global/mini{,g}zip.exe)
         if do_vcs "$SOURCE_REPO_ZLIBNG"; then
             do_uninstall "${_check[@]}" "${_zlib_uninstall[@]}"
-            do_cmakeinstall global -DZLIB_COMPAT=ON -DWITH_GTEST=OFF -DZLIB_ENABLE_TESTS=OFF
+            do_cmakeinstall global -DZLIB_COMPAT=ON -DBUILD_TESTING=OFF
             if [[ $standalone = y ]] &&
                 do_vcs "$SOURCE_REPO_MINIZIPNG"; then
                 do_cmake_targets_error_to_warning zstd
-                do_cmakeinstall global -DMZ_BUILD_TESTS=ON
+                do_cmakeinstall global -DMZ_BUILD_TESTS=ON -DMZ_OPENSSL=OFF
             fi
             do_checkIfExist
         fi
