@@ -386,7 +386,7 @@ if [[ $ffmpeg != no ]] && enabled libastcenc; then
     fi
 fi
 
-_check=(aribcaption/aribcaption.h libaribcaption.{a,pc})
+_check=(libaribcaption.{a,pc} aribcaption/aribcaption.h)
 if [[ $ffmpeg != no ]] && enabled libaribcaption &&
     do_vcs "$SOURCE_REPO_ARIBCAPTION"; then
     do_uninstall include/aribcaption lib/cmake/aribcaption "${_check[@]}"
@@ -473,7 +473,7 @@ if [[ $mpv = y || $vlc = y ]] ||
         unset extracommands
     fi
 
-    _check=(ass/ass{,_types}.h libass.{a,pc})
+    _check=(libass.{a,pc} ass/ass{,_types}.h)
     _deps=(lib{freetype,fontconfig,harfbuzz,fribidi}.a)
     [[ $ffmpeg = sharedlibs ]] && _check+=(bin-video/libass-9.dll libass.dll.a)
     if do_vcs "$SOURCE_REPO_LIBASS"; then
@@ -539,7 +539,7 @@ if [[ $curl = openssl ]] || { [[ $ffmpeg != no ]] && enabled openssl; }; then
 fi
 hide_libressl -R
 if [[ $curl = libressl ]] || { [[ $ffmpeg != no ]] && enabled libtls; }; then
-    _check=(tls.h lib{crypto,ssl,tls}.{pc,{,l}a} openssl.pc)
+    _check=(lib{crypto,ssl,tls}.{{,l}a,pc} openssl.pc tls.h)
     [[ $standalone = y ]] && _check+=(bin-global/openssl.exe)
     if do_vcs "$SOURCE_REPO_LIBRESSL" libressl; then
         do_uninstall etc/ssl include/openssl "${_check[@]}"
@@ -588,7 +588,7 @@ fi
 
 if [[ $mediainfo = y || $bmx = y || $curl != n || $cyanrip = y ]]; then
     do_pacman_install brotli nghttp2
-    _check=(curl/curl.h libcurl.{a,pc})
+    _check=(libcurl.{a,pc} curl/curl.h)
     case $curl in
     libressl) _deps=(libssl.a) ;;
     openssl) _deps=("$MINGW_PREFIX/lib/libssl.a") ;;
@@ -875,7 +875,7 @@ if { { [[ $ffmpeg != no ]] && enabled librubberband; } ||
     do_checkIfExist
 fi
 
-_check=(zimg{.h,++.hpp} libzimg.{,l}a zimg.pc)
+_check=(libzimg.{,l}a zimg.pc zimg{.h,++.hpp})
 if [[ $ffmpeg != no ]] && enabled libzimg &&
     do_vcs "$SOURCE_REPO_ZIMG"; then
     do_git_submodule
@@ -886,7 +886,7 @@ if [[ $ffmpeg != no ]] && enabled libzimg &&
     do_checkIfExist
 fi
 
-_check=(svt-jpegxs/SvtJpegxs{,Dec,Enc}.h libSvtJpegxs.a SvtJpegxs.pc)
+_check=(libSvtJpegxs.a SvtJpegxs.pc svt-jpegxs/SvtJpegxs{,Dec,Enc}.h)
 [[ $standalone = y ]] && _check+=(bin-global/SvtJpegxs{De,En}cApp.exe)
 if [[ $ffmpeg != no ]] && enabled libsvtjpegxs &&
     do_vcs "$SOURCE_REPO_SVTJXS"; then
@@ -920,7 +920,7 @@ if [[ $ffmpeg != no || $sox != n ]]; then
     fi
 fi
 
-_check=(ilbc.h libilbc.{a,pc})
+_check=(libilbc.{a,pc} ilbc.h)
 if [[ $ffmpeg != no ]] && enabled libilbc &&
     do_vcs "$SOURCE_REPO_LIBILBC"; then
     do_git_submodule
@@ -1052,7 +1052,7 @@ if [[ $standalone = y ]] && enabled libopus; then
     do_pacman_install openssl
     hide_libressl
     do_pacman_remove opusfile
-    _check=(opus/opusfile.h libopus{file,url}.{,l}a opus{file,url}.pc)
+    _check=(libopus{file,url}.{,l}a opus{file,url}.pc opus/opusfile.h)
     _deps=(ogg.pc opus.pc "$MINGW_PREFIX"/lib/pkgconfig/libssl.pc)
     if do_vcs "$SOURCE_REPO_OPUSFILE"; then
         do_uninstall "${_check[@]}"
@@ -1063,7 +1063,7 @@ if [[ $standalone = y ]] && enabled libopus; then
         do_checkIfExist
     fi
 
-    _check=(opus/opusenc.h libopusenc.{pc,{,l}a})
+    _check=(libopusenc.{{,l}a,pc} opus/opusenc.h)
     _deps=(opus.pc)
     if do_vcs "$SOURCE_REPO_LIBOPUSENC"; then
         do_uninstall "${_check[@]}"
@@ -1084,7 +1084,7 @@ if [[ $standalone = y ]] && enabled libopus; then
     hide_libressl -R
 fi
 
-_check=(soxr.h libsoxr.a)
+_check=(libsoxr.a soxr.h)
 if [[ $ffmpeg != no ]] && enabled libsoxr &&
     do_vcs "$SOURCE_REPO_LIBSOXR" libsoxr; then
     do_uninstall "${_check[@]}"
@@ -1296,7 +1296,7 @@ if enabled libflite && do_vcs "$SOURCE_REPO_FLITE"; then
     do_checkIfExist
 fi
 
-_check=(shine/layer3.h libshine.{,l}a shine.pc)
+_check=(libshine.{,l}a shine.pc shine/layer3.h)
 [[ $standalone = y ]] && _check+=(bin-audio/shineenc.exe)
 if enabled libshine && do_vcs "$SOURCE_REPO_SHINE"; then
     do_uninstall "${_check[@]}"
@@ -1481,7 +1481,7 @@ if { [[ $aom = y ]] || [[ $libavif = y ]] || { [[ $ffmpeg != no ]] && enabled li
     unset extracommands
 fi
 
-_check=(dav1d/dav1d.h dav1d.pc libdav1d.a)
+_check=(libdav1d.a dav1d.pc dav1d/dav1d.h)
 [[ $standalone = y ]] && _check+=(bin-video/dav1d.exe)
 if { [[ $dav1d = y ]] || [[ $libavif = y ]] || [[ $vlc = y ]] || { [[ $ffmpeg != no ]] && enabled libdav1d; }; } &&
     do_vcs "$SOURCE_REPO_DAV1D"; then
@@ -1867,7 +1867,7 @@ if [[ $ffmpeg != no ]] && enabled libvidstab; then
     fi
 fi
 
-_check=(libzvbi.{h,{,l}a} zvbi-0.2.pc)
+_check=(libzvbi.{,l}a zvbi-0.2.pc libzvbi.h)
 if [[ $ffmpeg != no ]] && enabled libzvbi &&
     do_vcs "$SOURCE_REPO_ZVBI"; then
     do_uninstall "${_check[@]}" zvbi-0.2.pc
@@ -1881,7 +1881,7 @@ if [[ $ffmpeg != no ]] && enabled libzvbi &&
 fi
 
 if [[ $ffmpeg != no ]] && enabled_any frei0r ladspa; then
-    _check=(frei0r.{h,pc})
+    _check=(frei0r.{pc,h})
     if do_vcs "$SOURCE_REPO_FREI0R"; then
         do_uninstall lib/frei0r-1 "${_check[@]}"
         do_pacman_install gavl
@@ -1958,7 +1958,7 @@ fi
 
 if [[ $x264 != no ]] ||
     { [[ $ffmpeg != no ]] && enabled libx264; }; then
-    _check=(x264{,_config}.h libx264.a x264.pc)
+    _check=(libx264.a x264.pc x264{,_config}.h)
     [[ $standalone = y || $av1an = y ]] && _check+=(bin-video/x264.exe)
     _bitdepth=$(get_api_version x264_config.h BIT_DEPTH)
     if do_vcs "$SOURCE_REPO_X264" ||
@@ -2045,7 +2045,7 @@ if [[ $x264 != no ]] ||
             extracommands+=(--disable-cli)
         fi
 
-        _check=(x264{,_config}.h x264.pc)
+        _check=(x264.pc x264{,_config}.h)
         [[ $standalone = y || $av1an = y ]] && _check+=(bin-video/x264.exe)
         [[ -f config.h ]] && log "distclean" make distclean
 
@@ -2082,7 +2082,7 @@ else
     pc_exists x264 || do_removeOption --enable-libx264
 fi
 
-_check=(x265{,_config}.h libx265.a x265.pc)
+_check=(libx265.a x265.pc x265{,_config}.h)
 [[ $standalone = y || $av1an = y ]] && _check+=(bin-video/x265.exe)
 if { [[ $x265 != n ]] || { [[ $ffmpeg != no ]] && enabled libx265; }; } &&
     do_vcs "$SOURCE_REPO_X265"; then
@@ -2164,7 +2164,7 @@ else
 fi
 pc_exists x265 && sed -i 's|-lmingwex||g' "$(file_installed x265.pc)"
 
-_check=(xvid.h libxvidcore.a bin-video/xvid_encraw.exe)
+_check=(libxvidcore.a bin-video/xvid_encraw.exe xvid.h)
 if enabled libxvid && [[ $standalone = y ]] &&
     do_vcs "$SOURCE_REPO_XVID"; then
     do_pacman_install yasm
@@ -2185,7 +2185,7 @@ if enabled libxvid && [[ $standalone = y ]] &&
     do_checkIfExist
 fi
 
-_check=(ffnvcodec/nvEncodeAPI.h ffnvcodec.pc)
+_check=(ffnvcodec.pc ffnvcodec/nvEncodeAPI.h)
 if [[ $ffmpeg != no ]] && { enabled ffnvcodec ||
     ! disabled_any ffnvcodec autodetect || ! mpv_disabled cuda-hwaccel; } &&
     do_vcs "$SOURCE_REPO_FFNVCODEC" ffnvcodec; then
@@ -2294,9 +2294,9 @@ if [[ $uvg266 = y ]] &&
     do_checkIfExist
 fi
 
-_check=(vvenc/vvenc.h
-    libvvenc.{a,pc}
-    lib/cmake/vvenc/vvencConfig.cmake)
+_check=(libvvenc.{a,pc}
+    lib/cmake/vvenc/vvencConfig.cmake
+    vvenc/vvenc.h)
 if [[ $standalone = y || $vvenc = y ]]; then
     extracommands=(-DVVENC_LIBRARY_ONLY=OFF -DVVENC_INSTALL_FULLFEATURE_APP=ON)
     _check+=(bin-video/vvenc{,FF}app.exe)
@@ -2315,9 +2315,9 @@ else
 fi
 unset extracommands
 
-_check=(vvdec/vvdec.h
-    libvvdec.{a,pc}
-    lib/cmake/vvdec/vvdecConfig.cmake)
+_check=(libvvdec.{a,pc}
+    lib/cmake/vvdec/vvdecConfig.cmake
+    vvdec/vvdec.h)
 if [[ $standalone = y || $vvdec = y ]]; then
     extracommands=(-DVVDEC_LIBRARY_ONLY=OFF -DVVDEC_INSTALL_VVDECAPP=ON)
     _check+=(bin-video/vvdecapp.exe)
@@ -2359,7 +2359,7 @@ if [[ $ffmpeg != no ]] && enabled libxevd &&
     do_checkIfExist
 fi
 
-_check=(oapv/oapv.h liboapv.a oapv.pc)
+_check=(liboapv.a oapv.pc oapv/oapv.h)
 [[ $standalone = y ]] && _check+=(bin-video/oapv_app_{enc,dec}.exe)
 if [[ $ffmpeg != no ]] && enabled liboapv &&
     do_vcs "$SOURCE_REPO_OPENAPV"; then
@@ -2391,7 +2391,7 @@ if [[ $ffmpeg != no ]] && enabled avisynth &&
     do_checkIfExist
 fi
 
-_check=(zmq.h zmq_utils.h libzmq.{a,pc})
+_check=(libzmq.{a,pc} zmq.h zmq_utils.h)
 if [[ $ffmpeg != no ]] && enabled libzmq &&
     do_vcs "$SOURCE_REPO_LIBZMQ"; then
     do_pacman_remove zeromq
@@ -2419,7 +2419,7 @@ if { [[ $vlc = y ]] || { [[ $ffmpeg != no ]] && enabled_any vulkan libplacebo; }
 fi
 
 # FFmpeg's swscale SPIR-V backend checks for installed SPIRV-Headers.
-_check=(spirv/unified1/spirv.h "$LOCALDESTDIR/share/pkgconfig/SPIRV-Headers.pc")
+_check=("$LOCALDESTDIR/share/pkgconfig/SPIRV-Headers.pc" spirv/unified1/spirv.h)
 if [[ $ffmpeg != no ]] && enabled vulkan &&
     do_vcs "$SOURCE_REPO_SPIRV_HEADERS"; then
     do_uninstall include/spirv
@@ -2432,7 +2432,7 @@ if [[ $exitearly = EE5 ]]; then
     exit 0
 fi
 
-_check=(spirv_cross/spirv_cross_c.h spirv-cross-c-shared.pc)
+_check=(spirv-cross-c-shared.pc spirv_cross/spirv_cross_c.h)
 if { [[ $mpv != n ]] ||
      { [[ $ffmpeg != no ]] && enabled libplacebo; } } &&
     do_vcs "$SOURCE_REPO_SPIRV_CROSS"; then
@@ -2446,7 +2446,7 @@ if { [[ $mpv != n ]] ||
     do_checkIfExist
 fi
 
-_check=(shaderc/shaderc.h libshaderc_combined.a shaderc.pc bin/glslc.exe)
+_check=(libshaderc_combined.a shaderc.pc bin/glslc.exe shaderc/shaderc.h)
 if { [[ $mpv != n ]] ||
      { [[ $ffmpeg != no ]] && enabled_any vulkan libplacebo; } } &&
     do_vcs "$SOURCE_REPO_SHADERC"; then
@@ -2868,7 +2868,7 @@ if [[ $mpv != n ]] && pc_exists libavcodec libavformat libswscale libavfilter; t
         unset _ver
     fi
 
-    _check=(mujs.{h,pc} libmujs.a)
+    _check=(libmujs.a mujs.pc mujs.h)
     if ! mpv_disabled javascript &&
         do_vcs "$SOURCE_REPO_MUJS"; then
         do_patch "https://github.com/ccxvii/mujs/compare/master...1480c1:mujs:pkgconfig/prefix.patch" am
@@ -2973,7 +2973,7 @@ if [[ $cyanrip = y ]]; then
     do_pacman_install libcdio-paranoia jansson
     sed -ri 's;-R[^ ]*;;g' "$MINGW_PREFIX/lib/pkgconfig/libcdio.pc"
 
-    _check=(neon/ne_utils.h libneon.a neon.pc)
+    _check=(libneon.a neon.pc neon/ne_utils.h)
     if do_vcs "$SOURCE_REPO_NEON"; then
         do_patch "https://github.com/notroj/neon/pull/69.patch" am
         do_uninstall include/neon "${_check[@]}"
@@ -2983,7 +2983,7 @@ if [[ $cyanrip = y ]]; then
     fi
 
     _deps=(libneon.a libxml2.a)
-    _check=(musicbrainz5/mb5_c.h libmusicbrainz5{,cc}.{a,pc})
+    _check=(libmusicbrainz5{,cc}.{a,pc} musicbrainz5/mb5_c.h)
     if do_vcs "$SOURCE_REPO_LIBMUSICBRAINZ"; then
         do_patch "https://github.com/metabrainz/libmusicbrainz/compare/master...wiiaboo:libmusicbrainz:master.patch" am
         do_uninstall "${_check[@]}" include/musicbrainz5
