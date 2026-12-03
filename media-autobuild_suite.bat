@@ -147,7 +147,7 @@ soxB ffmpegB2 ffmpegUpdate ffmpegChoice ffmpegKeepLegacyOpts openh264 mp4box rtm
 cores deleteSource strip pack logging bmx standalone updateSuite av1an aom faac exhale ^
 curl cyanrip2 rav1e ripgrep dav1d libavif libheif uvg266 jq dssim gifski avs2 dovitool ^
 hdr10plustool timeStamp noMintty ccache svthevc svtav1 svtvp9 xvc jo vlc CC jpegxl jpegli vvenc vvdec ^
-zlib ffmpegPath pkgUpdateTime pacmanMirror
+zlib2 ffmpegPath pkgUpdateTime pacmanMirror
 @rem re-add autouploadlogs if we find some way to upload to github directly instead
 
 set deleteIni=0
@@ -1359,34 +1359,32 @@ if %buildhdr10plustool% GTR 2 GOTO hdr10plustool
 if %deleteINI%==1 echo.hdr10plustool=^%buildhdr10plustool%>>%ini%
 
 :zlib
-if [0]==[%zlibINI%] (
+if [0]==[%zlib2INI%] (
     echo -------------------------------------------------------------------------------
     echo -------------------------------------------------------------------------------
     echo.
     echo. Build zlib?
     echo. 1 = Yes, build zlib
     echo. 2 = Yes, build zlib (Chromium fork^)
-    echo. 3 = Yes, build zlib (Cloudflare fork^)
-    echo. 4 = Yes, build zlib-ng
-    echo. 5 = Yes, build zlib-rs
-    echo. 6 = No, use msys2 package when needed [Recommended]
+    echo. 3 = Yes, build zlib-ng
+    echo. 4 = Yes, build zlib-rs
+    echo. 5 = No, use msys2 package when needed [Recommended]
     echo.
     echo. If "standalone=y", then minizip will be built alongside zlib.
     echo.
     echo -------------------------------------------------------------------------------
     echo -------------------------------------------------------------------------------
     set /P buildzlib="Build zlib: "
-) else set buildzlib=%zlibINI%
+) else set buildzlib=%zlib2INI%
 
 if "%buildzlib%"=="" GOTO zlib
 if %buildzlib%==1 set "zlib=y"
 if %buildzlib%==2 set "zlib=chromium"
-if %buildzlib%==3 set "zlib=cloudflare"
-if %buildzlib%==4 set "zlib=ng"
-if %buildzlib%==5 set "zlib=rs"
-if %buildzlib%==6 set "zlib=n"
-if %buildzlib% GTR 6 GOTO zlib
-if %deleteINI%==1 echo.zlib=^%buildzlib%>>%ini%
+if %buildzlib%==3 set "zlib=ng"
+if %buildzlib%==4 set "zlib=rs"
+if %buildzlib%==5 set "zlib=n"
+if %buildzlib% GTR 5 GOTO zlib
+if %deleteINI%==1 echo.zlib2=^%buildzlib%>>%ini%
 
 :CC
 if [0]==[%CCINI%] (
