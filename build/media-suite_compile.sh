@@ -155,7 +155,7 @@ if [[ $libavif = y ]] || [[ $dovitool = y ]] || [[ $zlib = rs ]] || enabled libr
 fi
 
 _check=(libz.a zlib.pc)
-_zlib_uninstall=(lib/cmake/{zlib,minizip} z{conf,lib,lib_name_mangling}.h include/minizip libminizip.{,l}a minizip.pc)
+_zlib_uninstall=(lib/cmake/{zlib,minizip} z{conf,lib,lib_name_mangling}.h chromeconf.h include/minizip libminizip.{,l}a minizip.pc)
 if [[ $zlib = n ]]; then
     # uninstall existing zlib files, if the user switched from building zlib to using the msys2 package
     do_uninstall "${_check[@]}" "${_zlib_uninstall[@]}"
@@ -180,32 +180,14 @@ else
     elif [[ $zlib = chromium ]]; then
         [[ $standalone = y ]] && _check+=(bin-global/mini{,g}zip.exe)
         if do_vcs "$SOURCE_REPO_ZLIBCHROMIUM"; then
+            do_patch "https://raw.githubusercontent.com/m-ab-s/mabs-patches/master/zlib-chromium/0001-CMake-fix-standalone-static-builds-on-MinGW.patch"
             do_uninstall "${_check[@]}" "${_zlib_uninstall[@]}"
             extracommands=()
             [[ $standalone = y ]] && extracommands=(-DBUILD_MINIZIP_BIN=YES -DBUILD_MINIGZIP=YES)
-            # these macros are for some reason not set, even though they should be according to CMakeLists.txt
-            zlib_macros="-DINFLATE_CHUNK_SIMD_SSE2 -DADLER32_SIMD_SSSE3 -DINFLATE_CHUNK_READ_64LE -DCRC32_SIMD_SSE42_PCLMUL -DDEFLATE_SLIDE_HASH_SSE2 -D_LARGEFILE64_SOURCE=1 -DX86_WINDOWS"
-            sed -i 's; -L${sharedlibdir};;' zlib.pc.cmakein
-            # add missing header and source files needed for compilation, force all executables to link with static zlib, and name libraries correctly with -DUNIX=OFF
-            sed -e 's;ioapi.h;ioapi.h contrib/minizip/iowin32.c contrib/minizip/iowin32.h;' \
-                -e 's;\(target.*\) zlib);\1 zlibstatic);' -e 's;BUILD_SHARED_LIBS AND WIN32;MINGW;' \
-                -e 's;zlib PROPERTIES SUFFIX "1.dll";zlib zlibstatic PROPERTIES OUTPUT_NAME z;' \
-                -e 's/${zlib_static_suffix}//' \
-                -e 's/zlib.h)/zlib.h chromeconf.h)/' \
-                -i CMakeLists.txt
-            sed -i 's|#include "chromeconf.h"||' zconf.h
-            grep_or_sed 'string.h' contrib/bench/zlib_bench.cc 's/#include <stdlib.h>/#include <stdlib.h>\n#include <string.h>/'
-            # the win32 dir is missing, so copy the folder from original zlib
-            do_wget -c -r -q "https://github.com/madler/zlib/archive/refs/heads/develop.tar.gz"
-            tar --strip-components=1 -xzf develop.tar.gz zlib-develop/win32
-            do_cmakeinstall -DUNIX=OFF -DINSTALL_PKGCONFIG_DIR="${LOCALDESTDIR}/lib/pkgconfig" \
-                -DUSE_ZLIB_RABIN_KARP_HASH=ON -DENABLE_SIMD_OPTIMIZATIONS=ON \
-                -DCMAKE_C_FLAGS="${CFLAGS} ${zlib_macros} -msse4.2 -mpclmul" "${extracommands[@]}"
+            do_cmakeinstall -DZLIB_BUILD_SHARED=OFF -DZLIB_BUILD_STATIC=ON \
+                -DUSE_ZLIB_RABIN_KARP_HASH=ON -DENABLE_SIMD_OPTIMIZATIONS=ON "${extracommands[@]}"
             [[ $standalone = y ]] && do_install minizip_bin.exe bin-global/minizip.exe &&
                 do_install minigzip_bin.exe bin-global/minigzip.exe
-            # there's no option to disable building the shared library, so delete them manually
-            [[ -f "$LOCALDESTDIR"/lib/libz.dll.a ]] && rm -f "$LOCALDESTDIR"/lib/libz.dll.a
-            [[ -f "$LOCALDESTDIR"/bin/libz.dll ]] && rm -f "$LOCALDESTDIR"/bin/libz.dll
             do_checkIfExist
             unset extracommands
         fi
