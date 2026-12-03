@@ -191,21 +191,6 @@ else
             do_checkIfExist
             unset extracommands
         fi
-    elif [[ $zlib = cloudflare ]]; then
-        [[ $standalone = y ]] && _check+=(bin-global/minigzip.exe)
-        if do_vcs "$SOURCE_REPO_ZLIBCLOUDFLARE"; then
-            do_uninstall "${_check[@]}" "${_zlib_uninstall[@]}"
-            extracommands=()
-            [[ $standalone = y ]] && extracommands=(-DBUILD_EXAMPLES=YES)
-            sed -i 's; -L${sharedlibdir};;' zlib.pc.in
-            do_cmakeinstall -DCMAKE_POLICY_VERSION_MINIMUM=3.5 "${extracommands[@]}"
-            [[ $standalone = y ]] && do_install minigzip.exe bin-global/
-            do_checkIfExist
-            unset extracommands
-        fi
-        if enabled zlib; then
-            do_addOption --extra-cflags=-Wno-error=incompatible-pointer-types
-        fi
     elif [[ $zlib = ng ]]; then
         [[ $standalone = y ]] && _check+=(bin-global/mini{,g}zip.exe)
         if do_vcs "$SOURCE_REPO_ZLIBNG"; then
