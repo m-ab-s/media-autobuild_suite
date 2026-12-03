@@ -207,16 +207,24 @@ else
         fi
     elif [[ $zlib = rs ]]; then
         if do_vcs "$SOURCE_REPO_ZLIBRS"; then
-            do_uninstall "${_check[@]}" "${_zlib_uninstall[@]}"
             cd_safe libz-rs-sys-cdylib
             # edit package metadata and library name to match zlib
-            sed -e 's;libz_rs;libz;' -e 's;z_rs;z;' -i Cargo.toml
+            sed -e 's;libz_rs;libz;' -e 's;z_rs;z;' \
+                -e '/^\[package\.metadata\.capi\.header\]$/a subdirectory = ""' -i Cargo.toml
+            # gzprintf and gzvprintf require the upstream gzprintf feature and nightly Rust.
+            # Upstream declares gzopen_w in zlib.h but has yet to implement it on Windows.
             PKG_CONFIG="$LOCALDESTDIR/bin/ab-pkg-config-static.bat" \
                 log "rust.capi" cargo capi build \
                 --release --jobs "$cpuCount" --prefix="$LOCALDESTDIR" -F gz
-            do_install "target/$CARCH-pc-windows-gnu$rust_target_suffix/release/libz.a" libz.a
-            do_install "target/$CARCH-pc-windows-gnu$rust_target_suffix/release/libz.pc" zlib.pc
+            zlib_rs_output="target/$CARCH-pc-windows-gnu$rust_target_suffix/release"
+            zlib_rs_include=../libz-rs-sys/include
+            do_uninstall "${_check[@]}" "${_zlib_uninstall[@]}"
+            do_install "$zlib_rs_output/libz.a" libz.a
+            do_install "$zlib_rs_output/libz.pc" zlib.pc
+            do_install "$zlib_rs_include/zlib.h" zlib.h
+            do_install "$zlib_rs_include/zconf.h" zconf.h
             do_checkIfExist
+            unset zlib_rs_output zlib_rs_include
         fi
     fi
 fi
