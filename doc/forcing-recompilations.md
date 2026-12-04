@@ -52,6 +52,8 @@ Most libs use pkg-config files to check if they exist, so for most libs in this 
     librtmp
     libtiff-4
     liburiparser
+    libva
+    libva-win32
     libvmaf
     libvvdec
     libvvenc
