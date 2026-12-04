@@ -886,6 +886,20 @@ if [[ $ffmpeg != no ]] && enabled_any libzimg libvmaf &&
     do_checkIfExist
 fi
 
+_check=(libopencv_{core,imgproc}.a opencv4.pc opencv4/opencv2/core/core_c.h)
+if [[ $ffmpeg != no ]] && enabled libopencv &&
+    do_vcs "$SOURCE_REPO_OPENCV"; then
+    do_uninstall include/opencv4 lib/cmake/opencv4 share/opencv4 share/licenses/opencv4 "${_check[@]}"
+    do_cmakeinstall -DBUILD_LIST=core,imgproc -DBUILD_{TESTS,PERF_TESTS,EXAMPLES,DOCS,opencv_apps,JAVA,ZLIB}=OFF \
+        -DWITH_{IPP,ITT,OPENCL,EIGEN,PROTOBUF,ADE,LAPACK,JPEG,OPENJPEG,PNG,TIFF,WEBP,OPENEXR,FFMPEG,VA,VA_INTEL}=OFF \
+        -DOPENCV_GENERATE_PKGCONFIG=ON -DOPENCV_GENERATE_SETUPVARS=OFF -DOPENCV_DLLVERSION= \
+        -DOPENCV_{LIB,3P_LIB}_INSTALL_PATH=lib -DOPENCV_BIN_INSTALL_PATH=bin \
+        -DOPENCV_CONFIG_INSTALL_PATH=lib/cmake/opencv4 -DOPENCV_INCLUDE_INSTALL_PATH=include/opencv4 \
+        -DOPENCV_OTHER_INSTALL_PATH=share/opencv4 -DOPENCV_LICENSES_INSTALL_PATH=share/licenses/opencv4
+    grep_or_sed stdc++ "$LOCALDESTDIR/lib/pkgconfig/opencv4.pc" 's/^Libs.private:.*/& -lole32 -lstdc++/'
+    do_checkIfExist
+fi
+
 _check=(libSvtJpegxs.a SvtJpegxs.pc svt-jpegxs/SvtJpegxs{,Dec,Enc}.h)
 [[ $standalone = y ]] && _check+=(bin-global/SvtJpegxs{De,En}cApp.exe)
 if [[ $ffmpeg != no ]] && enabled libsvtjpegxs &&
