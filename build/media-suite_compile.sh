@@ -1910,6 +1910,15 @@ if [[ $ffmpeg != no ]] && enabled libvpl &&
     do_checkIfExist
 fi
 
+_check=(libva{,_win32}.a libva{,-win32}.pc va/va.h)
+if [[ $ffmpeg != no ]] && enabled vaapi &&
+    do_vcs "$SOURCE_REPO_LIBVA"; then
+    do_uninstall include/va "${_check[@]}"
+    sed -i 's/= shared_library(/= library(/' va/meson.build
+    do_mesoninstall -Dwith_win32=yes -Denable_docs=false
+    do_checkIfExist
+fi
+
 _check=(libgpac_static.a bin-video/{MP4Box,gpac}.exe)
 if [[ $mp4box = y ]] && do_vcs "$SOURCE_REPO_GPAC"; then
     do_uninstall include/gpac "${_check[@]}"
