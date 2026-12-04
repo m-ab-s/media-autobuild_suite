@@ -822,6 +822,23 @@ if [[ $ffmpeg != no ]] && enabled libopenvino; then
     unset _ovver _ovbuild
 fi
 
+if [[ $ffmpeg != no ]] && enabled libtensorflow; then
+    do_simple_print "${orange}FFmpeg will depend on tensorflow.dll$reset"
+    _tfver=2.18.1
+    _check=(libtensorflow.a bin-video/tensorflow.dll tensorflow/c/c_api.h)
+    if files_exist "${_check[@]}"; then
+        do_print_status "tensorflow $_tfver" "$green" "Up-to-date"
+    elif do_wget "https://storage.googleapis.com/tensorflow/versions/$_tfver/libtensorflow-cpu-windows-x86_64.zip" \
+        "tensorflow-$_tfver.zip"; then
+        do_uninstall include/{tensorflow,tsl,xla} "${_check[@]}"
+        cp -rf include/{tensorflow,tsl,xla} "$LOCALDESTDIR/include/"
+        do_install lib/tensorflow.lib libtensorflow.a
+        do_install lib/tensorflow.dll bin-video/
+        do_checkIfExist
+    fi
+    unset _tfver
+fi
+
 if { [[ $ffmpeg != no || $standalone = y ]] && enabled libtesseract; } ||
     ! mpv_disabled libarchive; then
     do_pacman_install libarchive
