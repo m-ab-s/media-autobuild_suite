@@ -160,6 +160,7 @@ For information about the compiler environment see the wiki, there you also have
         - libxeve (git)
         - libzmq (git)
         - libzvbi (git)
+        - lv2 (lilv, git)
         - openal (git)
         - vapoursynth (R82)
         - vulkan (git)
