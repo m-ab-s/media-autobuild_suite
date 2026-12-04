@@ -186,6 +186,10 @@ For information about the compiler environment see the wiki, there you also have
         - libopenvino (official binaries)
             - disabled by default
             - requires the OpenVINO runtime DLLs (about 230 MB), which are installed next to ffmpeg.exe
+        - libtensorflow (official binaries, 2.18.1)
+            - disabled by default
+            - requires tensorflow.dll (about 950 MB), which is installed next to ffmpeg.exe
+            - 2.18.1 is the last version with Windows binaries
         - opencl (headers and import definitions from Khronos git)
             - requires OpenCL.dll and an OpenCL implementation at runtime
 
