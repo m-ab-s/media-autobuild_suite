@@ -47,6 +47,7 @@ Most libs use pkg-config files to check if they exist, so for most libs in this 
     libplacebo
     libpng
     libpsl
+    librabbitmq
     librav1e
     librtmp
     libtiff-4
