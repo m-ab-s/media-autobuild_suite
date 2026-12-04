@@ -127,6 +127,8 @@ For information about the compiler environment see the wiki, there you also have
         - libgme (git)
         - libilbc (git)
         - libjxl (git)
+        - libklvanc (git)
+            - used by decklink
         - libkvazaar (git)
         - lcms2 (git)
         - liblc3 (git)
