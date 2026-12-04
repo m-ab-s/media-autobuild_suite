@@ -58,8 +58,10 @@ Most libs use pkg-config files to check if they exist, so for most libs in this 
     libxml-2.0
     libwebp
     libzen
+    lilv-0
     lsmash
     luajit
+    lv2
     mujs
     neon
     ogg
@@ -71,10 +73,13 @@ Most libs use pkg-config files to check if they exist, so for most libs in this 
     rubberband
     sdl2-compat
     sdl3
+    serd-0
     shine
     sndfile
+    sord-0
     speex
     spirv-cross
+    sratom-0
     srt
     SvtAv1Dec
     SvtAv1Enc
@@ -96,6 +101,7 @@ Most libs use pkg-config files to check if they exist, so for most libs in this 
     xavs2
     xvc
     zimg
+    zix-0
     zlib
     zvbi-0.2 (libzvbi)
 

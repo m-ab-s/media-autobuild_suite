@@ -826,6 +826,55 @@ if { { [[ $ffmpeg != no ]] && enabled librubberband; } ||
     do_checkIfExist
 fi
 
+if [[ $ffmpeg != no ]] && enabled lv2; then
+    _check=(lv2.pc lv2/core/lv2.h)
+    if do_vcs "$SOURCE_REPO_LV2"; then
+        do_uninstall include/lv2 lv2.h "${_check[@]}"
+        do_mesoninstall -D{docs,tests,tools}=disabled -Dbundles=false
+        do_checkIfExist
+    fi
+
+    _check=(libzix-0.a zix-0.pc)
+    if do_vcs "$SOURCE_REPO_ZIX"; then
+        do_uninstall include/zix-0 "${_check[@]}"
+        do_mesoninstall -D{benchmarks,docs,tests}=disabled
+        do_checkIfExist
+    fi
+
+    _check=(libserd-0.a serd-0.pc)
+    if do_vcs "$SOURCE_REPO_SERD"; then
+        do_uninstall include/serd-0 "${_check[@]}"
+        do_mesoninstall -D{docs,tests,tools}=disabled
+        do_checkIfExist
+    fi
+
+    _deps=(libserd-0.a libzix-0.a)
+    _check=(libsord-0.a sord-0.pc)
+    if do_vcs "$SOURCE_REPO_SORD"; then
+        do_uninstall include/sord-0 "${_check[@]}"
+        do_mesoninstall -D{docs,tests,tools}=disabled
+        do_checkIfExist
+    fi
+
+    _deps=(lv2.pc libserd-0.a libsord-0.a)
+    _check=(libsratom-0.a sratom-0.pc)
+    if do_vcs "$SOURCE_REPO_SRATOM"; then
+        do_uninstall include/sratom-0 "${_check[@]}"
+        do_mesoninstall -D{docs,tests}=disabled
+        do_checkIfExist
+    fi
+
+    _deps=(lv2.pc libserd-0.a libsord-0.a libsratom-0.a libzix-0.a)
+    _check=(liblilv-0.a lilv-0.pc)
+    if do_vcs "$SOURCE_REPO_LILV"; then
+        do_uninstall include/lilv-0 "${_check[@]}"
+        # clang.bat expands %APPDATA% in this define, lilv_config.h has the same default
+        sed -i '/LILV_DEFAULT_LV2_PATH/d' meson.build
+        do_mesoninstall -D{bindings_py,docs,tests,tools}=disabled
+        do_checkIfExist
+    fi
+fi
+
 _check=(libzimg.{,l}a zimg.pc zimg{.h,++.hpp})
 if [[ $ffmpeg != no ]] && enabled_any libzimg libvmaf &&
     do_vcs "$SOURCE_REPO_ZIMG"; then
