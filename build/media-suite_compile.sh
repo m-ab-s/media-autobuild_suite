@@ -2349,6 +2349,15 @@ if [[ $ffmpeg != no ]] && enabled libzmq &&
     do_checkIfExist
 fi
 
+_check=(librabbitmq.pc rabbitmq-c/amqp.h)
+if [[ $ffmpeg != no ]] && enabled librabbitmq &&
+    do_vcs "$SOURCE_REPO_RABBITMQ"; then
+    do_uninstall include/rabbitmq-c lib/cmake/rabbitmq-c amqp{,_framing,_tcp_socket}.h \
+        liblibrabbitmq.4.a "${_check[@]}"
+    do_cmakeinstall -DBUILD_STATIC_LIBS=ON -DBUILD_{TOOLS,EXAMPLES,TESTING,API_DOCS}=OFF -DENABLE_SSL_SUPPORT=OFF
+    do_checkIfExist
+fi
+
 # This static shim resolves vulkan-1.dll at runtime
 _check=(libvulkan-1.a vulkan.pc vulkan/vulkan.h share/vulkan/registry/vk.xml)
 if { [[ $vlc = y ]] || { [[ $ffmpeg != no ]] && enabled_any vulkan libplacebo; } ||
