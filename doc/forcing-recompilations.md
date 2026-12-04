@@ -113,6 +113,7 @@ To recompile these libs, delete `<libname>.a` with the same name in `/local[32|6
     libflite
     libglslang
     libgpac_static
+    libklvanc
     libmujs
     libpython311
     libshaderc_combined

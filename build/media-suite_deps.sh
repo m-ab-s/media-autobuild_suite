@@ -58,6 +58,7 @@ SOURCE_REPO_LIBGME=https://github.com/libgme/game-music-emu.git
 SOURCE_REPO_LIBHEIF=https://github.com/strukturag/libheif.git
 SOURCE_REPO_LIBILBC=https://github.com/TimothyGu/libilbc.git
 SOURCE_REPO_LIBJXL=https://github.com/libjxl/libjxl.git
+SOURCE_REPO_LIBKLVANC=https://github.com/stoth68000/libklvanc.git
 SOURCE_REPO_LIBKVAZAAR=https://github.com/ultravideo/kvazaar.git
 SOURCE_REPO_LIBLC3=https://github.com/google/liblc3.git
 SOURCE_REPO_LIBLSMASH=https://github.com/vimeo/l-smash.git
