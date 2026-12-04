@@ -127,6 +127,8 @@ For information about the compiler environment see the wiki, there you also have
         - libgme (git)
         - libilbc (git)
         - libjxl (git)
+        - libklvanc (git)
+            - used by decklink
         - libkvazaar (git)
         - lcms2 (git)
         - liblc3 (git)
@@ -136,12 +138,17 @@ For information about the compiler environment see the wiki, there you also have
         - libmpeghdec (git)
             - needs non-free license
         - liboapv (git)
+        - libopencolorio (git)
+        - libopencv (git, 4.x branch)
+            - only the core and imgproc modules are built
         - libopenh264 (git)
             - only when compiling from source, which removes the royalty coverage in [Cisco's binary license](https://www.openh264.org/BINARY_LICENSE.txt)
         - libplacebo (git)
         - libqrencode (git)
         - libquirc (git)
+        - librabbitmq (rabbitmq-c, git)
         - librist (git)
+        - librsvg (git)
         - librtmp (git)
             - disabled by default
         - librubberband (git)
@@ -159,16 +166,30 @@ For information about the compiler environment see the wiki, there you also have
         - libxeve (git)
         - libzmq (git)
         - libzvbi (git)
+        - lv2 (lilv, git)
         - openal (git)
+        - vaapi (libva, git)
+            - requires the VA-on-D3D12 driver (vaon12_drv_video.dll from Mesa) at runtime
+            - set LIBVA_DRIVERS_PATH to the folder that contains the driver
         - vapoursynth (R82)
         - vulkan (git)
         - whisper (whisper.cpp, git)
             - requires a whisper.cpp model file at runtime
             - uses Vulkan for GPU acceleration if vulkan is enabled
     - Full shared dependencies (in addition to Full)
+        - libonnxruntime (official NuGet package)
+            - disabled by default
+            - requires onnxruntime.dll, which is installed next to ffmpeg.exe
         - libopenh264 (official binaries)
             - disabled by default
             - OpenH264 Video Codec provided by Cisco Systems, Inc.
+        - libopenvino (official binaries)
+            - disabled by default
+            - requires the OpenVINO runtime DLLs (about 230 MB), which are installed next to ffmpeg.exe
+        - libtensorflow (official binaries, 2.18.1)
+            - disabled by default
+            - requires tensorflow.dll (about 950 MB), which is installed next to ffmpeg.exe
+            - 2.18.1 is the last version with Windows binaries
         - opencl (headers and import definitions from Khronos git)
             - requires OpenCL.dll and an OpenCL implementation at runtime
 

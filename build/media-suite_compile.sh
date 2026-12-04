@@ -139,7 +139,7 @@ do_simple_print -p '\n\t'"${orange}Starting $bits compilation of global tools${r
 
 rust_wanted=false
 if [[ "$ripgrep|$rav1e|$dssim|$libavif|$dovitool|$hdr10plustool|$av1an" = *y* ]] ||
-    [[ $gifski != n ]] || [[ $zlib = rs ]] || enabled librav1e; then
+    [[ $gifski != n ]] || [[ $zlib = rs ]] || enabled_any librav1e librsvg; then
     rust_wanted=true
 fi
 
@@ -150,7 +150,7 @@ if $rust_wanted; then
     [[ $CC =~ clang ]] && rust_target_suffix="llvm"
 fi
 
-if [[ $libavif = y ]] || [[ $dovitool = y ]] || [[ $zlib = rs ]] || enabled librav1e; then
+if [[ $libavif = y ]] || [[ $dovitool = y ]] || [[ $zlib = rs ]] || enabled_any librav1e librsvg; then
     do_pacman_install cargo-c
 fi
 
@@ -386,7 +386,7 @@ if [[ $ffmpeg != no ]] && enabled libaribb24; then
 fi
 
 if [[ $mpv = y || $vlc = y ]] ||
-    { [[ $ffmpeg != no ]] && enabled_any libass libfreetype {lib,}fontconfig libfribidi; }; then
+    { [[ $ffmpeg != no ]] && enabled_any libass libfreetype {lib,}fontconfig libfribidi librsvg; }; then
     do_pacman_remove python-rst2pdf
     do_pacman_remove freetype fontconfig harfbuzz fribidi
 
@@ -426,13 +426,14 @@ if [[ $mpv = y || $vlc = y ]] ||
     _deps=(libfreetype.a)
     _check=(libharfbuzz.a harfbuzz.pc)
     [[ $ffmpeg = sharedlibs ]] && _check+=(libharfbuzz.dll.a bin-video/libharfbuzz-{subset-,}0.dll)
+    [[ $ffmpeg != no ]] && enabled librsvg && _check+=(harfbuzz/hb-directwrite.h)
     if do_vcs "$SOURCE_REPO_HARFBUZZ"; then
         do_pacman_install ragel
         do_uninstall include/harfbuzz "${_check[@]}" libharfbuzz{-subset,}.la
         extracommands=(-D{glib,gobject,cairo,icu,tests,introspection,docs,benchmark}"=disabled")
         [[ $ffmpeg = sharedlibs ]] && extracommands+=(--default-library=both)
+        [[ $ffmpeg != no ]] && enabled librsvg && extracommands+=(-Ddirectwrite=enabled)
         do_mesoninstall global "${extracommands[@]}"
-        # directwrite shaper doesn't work with mingw headers, maybe too old
         [[ $ffmpeg = sharedlibs ]] && do_install "$LOCALDESTDIR"/bin-global/libharfbuzz-{subset-,}0.dll bin-video/
         do_checkIfExist
         unset extracommands
@@ -748,6 +749,18 @@ if [[ $ffmpeg != no ]] && enabled libquirc &&
     do_checkIfExist
 fi
 
+_check=(librsvg-2.a librsvg-2.0.pc librsvg-2.0/librsvg/rsvg.h)
+if [[ $ffmpeg != no ]] && enabled librsvg &&
+    do_vcs "$SOURCE_REPO_LIBRSVG"; then
+    do_pacman_install cairo pango glib2
+    do_uninstall include/librsvg-2.0 "${_check[@]}"
+    HOST_PKG_CONFIG=pkgconf PKG_CONFIG_ALL_STATIC=1 \
+        do_mesoninstall -D{introspection,pixbuf,pixbuf-loader,docs,vala,avif,rsvg-convert}=disabled -Dtests=false
+    grep_or_sed STATIC_COMPILATION "$LOCALDESTDIR/lib/pkgconfig/librsvg-2.0.pc" \
+        $'/^Cflags:/a\\\nCflags.private: -DGLIB_STATIC_COMPILATION -DGOBJECT_STATIC_COMPILATION'
+    do_checkIfExist
+fi
+
 if [[ $ffmpeg != no ]] && enabled opencl; then
     do_simple_print "${orange}FFmpeg and related apps will depend on OpenCL.dll$reset"
     do_pacman_remove opencl-headers
@@ -770,6 +783,62 @@ if [[ $ffmpeg != no ]] && enabled opencl; then
         do_install libOpenCL.a
         do_checkIfExist
     fi
+fi
+
+if [[ $ffmpeg != no ]] && enabled libonnxruntime; then
+    do_simple_print "${orange}FFmpeg will depend on onnxruntime.dll$reset"
+    _ortver=1.32.0
+    _check=(libonnxruntime.a bin-video/onnxruntime.dll onnxruntime_c_api.h)
+    if files_exist "${_check[@]}" &&
+        get_dll_version "$LOCALDESTDIR/bin-video/onnxruntime.dll" | grep -Fq "$_ortver"; then
+        do_print_status "onnxruntime $_ortver" "$green" "Up-to-date"
+    elif do_wget "https://api.nuget.org/v3-flatcontainer/microsoft.ml.onnxruntime/$_ortver/microsoft.ml.onnxruntime.$_ortver.nupkg" \
+        "onnxruntime-$_ortver.zip"; then
+        do_uninstall "${_check[@]}"
+        do_install build/native/include/*.h include/
+        do_install runtimes/win-x64/native/onnxruntime.lib libonnxruntime.a
+        do_install runtimes/win-x64/native/onnxruntime.dll bin-video/
+        do_checkIfExist
+    fi
+    unset _ortver
+fi
+
+if [[ $ffmpeg != no ]] && enabled libopenvino; then
+    do_simple_print "${orange}FFmpeg will depend on the OpenVINO runtime DLLs$reset"
+    _ovver=2026.5.0
+    _ovbuild=23836.73088206582
+    _check=(libopenvino_c.a bin-video/openvino_c.dll openvino/c/openvino.h)
+    if files_exist "${_check[@]}" &&
+        get_dll_version "$LOCALDESTDIR/bin-video/openvino_c.dll" | grep -Fq "$_ovver"; then
+        do_print_status "openvino $_ovver" "$green" "Up-to-date"
+    elif do_wget "https://storage.openvinotoolkit.org/repositories/openvino/packages/${_ovver%.*}/windows/openvino_toolkit_windows_$_ovver.${_ovbuild}_x86_64.zip" \
+        "openvino-$_ovver.zip"; then
+        do_uninstall include/openvino "${_check[@]}"
+        mkdir -p "$LOCALDESTDIR/include/openvino"
+        cp -rf runtime/include/openvino/c "$LOCALDESTDIR/include/openvino/"
+        do_install runtime/lib/intel64/Release/openvino_c.lib libopenvino_c.a
+        rm -f runtime/3rdparty/tbb/bin/*_debug.dll
+        do_install runtime/bin/intel64/Release/* runtime/3rdparty/tbb/bin/*.dll bin-video/
+        do_checkIfExist
+    fi
+    unset _ovver _ovbuild
+fi
+
+if [[ $ffmpeg != no ]] && enabled libtensorflow; then
+    do_simple_print "${orange}FFmpeg will depend on tensorflow.dll$reset"
+    _tfver=2.18.1
+    _check=(libtensorflow.a bin-video/tensorflow.dll tensorflow/c/c_api.h)
+    if files_exist "${_check[@]}"; then
+        do_print_status "tensorflow $_tfver" "$green" "Up-to-date"
+    elif do_wget "https://storage.googleapis.com/tensorflow/versions/$_tfver/libtensorflow-cpu-windows-x86_64.zip" \
+        "tensorflow-$_tfver.zip"; then
+        do_uninstall include/{tensorflow,tsl,xla} "${_check[@]}"
+        cp -rf include/{tensorflow,tsl,xla} "$LOCALDESTDIR/include/"
+        do_install lib/tensorflow.lib libtensorflow.a
+        do_install lib/tensorflow.dll bin-video/
+        do_checkIfExist
+    fi
+    unset _tfver
 fi
 
 if { [[ $ffmpeg != no || $standalone = y ]] && enabled libtesseract; } ||
@@ -828,6 +897,55 @@ if { { [[ $ffmpeg != no ]] && enabled librubberband; } ||
     do_checkIfExist
 fi
 
+if [[ $ffmpeg != no ]] && enabled lv2; then
+    _check=(lv2.pc lv2/core/lv2.h)
+    if do_vcs "$SOURCE_REPO_LV2"; then
+        do_uninstall include/lv2 lv2.h "${_check[@]}"
+        do_mesoninstall -D{docs,tests,tools}=disabled -Dbundles=false
+        do_checkIfExist
+    fi
+
+    _check=(libzix-0.a zix-0.pc)
+    if do_vcs "$SOURCE_REPO_ZIX"; then
+        do_uninstall include/zix-0 "${_check[@]}"
+        do_mesoninstall -D{benchmarks,docs,tests}=disabled
+        do_checkIfExist
+    fi
+
+    _check=(libserd-0.a serd-0.pc)
+    if do_vcs "$SOURCE_REPO_SERD"; then
+        do_uninstall include/serd-0 "${_check[@]}"
+        do_mesoninstall -D{docs,tests,tools}=disabled
+        do_checkIfExist
+    fi
+
+    _deps=(libserd-0.a libzix-0.a)
+    _check=(libsord-0.a sord-0.pc)
+    if do_vcs "$SOURCE_REPO_SORD"; then
+        do_uninstall include/sord-0 "${_check[@]}"
+        do_mesoninstall -D{docs,tests,tools}=disabled
+        do_checkIfExist
+    fi
+
+    _deps=(lv2.pc libserd-0.a libsord-0.a)
+    _check=(libsratom-0.a sratom-0.pc)
+    if do_vcs "$SOURCE_REPO_SRATOM"; then
+        do_uninstall include/sratom-0 "${_check[@]}"
+        do_mesoninstall -D{docs,tests}=disabled
+        do_checkIfExist
+    fi
+
+    _deps=(lv2.pc libserd-0.a libsord-0.a libsratom-0.a libzix-0.a)
+    _check=(liblilv-0.a lilv-0.pc)
+    if do_vcs "$SOURCE_REPO_LILV"; then
+        do_uninstall include/lilv-0 "${_check[@]}"
+        # clang.bat expands %APPDATA% in this define, lilv_config.h has the same default
+        sed -i '/LILV_DEFAULT_LV2_PATH/d' meson.build
+        do_mesoninstall -D{bindings_py,docs,tests,tools}=disabled
+        do_checkIfExist
+    fi
+fi
+
 _check=(libzimg.{,l}a zimg.pc zimg{.h,++.hpp})
 if [[ $ffmpeg != no ]] && enabled libzimg &&
     do_vcs "$SOURCE_REPO_ZIMG"; then
@@ -837,6 +955,37 @@ if [[ $ffmpeg != no ]] && enabled libzimg &&
     do_autoreconf
     do_separate_confmakeinstall
     do_checkIfExist
+fi
+
+_check=(libopencv_{core,imgproc}.a opencv4.pc opencv4/opencv2/core/core_c.h)
+if [[ $ffmpeg != no ]] && enabled libopencv &&
+    do_vcs "$SOURCE_REPO_OPENCV"; then
+    do_uninstall include/opencv4 lib/cmake/opencv4 share/opencv4 share/licenses/opencv4 "${_check[@]}"
+    do_cmakeinstall -DBUILD_LIST=core,imgproc -DBUILD_{TESTS,PERF_TESTS,EXAMPLES,DOCS,opencv_apps,JAVA,ZLIB}=OFF \
+        -DWITH_{IPP,ITT,OPENCL,EIGEN,PROTOBUF,ADE,LAPACK,JPEG,OPENJPEG,PNG,TIFF,WEBP,OPENEXR,FFMPEG,VA,VA_INTEL}=OFF \
+        -DOPENCV_GENERATE_PKGCONFIG=ON -DOPENCV_GENERATE_SETUPVARS=OFF -DOPENCV_DLLVERSION= \
+        -DOPENCV_{LIB,3P_LIB}_INSTALL_PATH=lib -DOPENCV_BIN_INSTALL_PATH=bin \
+        -DOPENCV_CONFIG_INSTALL_PATH=lib/cmake/opencv4 -DOPENCV_INCLUDE_INSTALL_PATH=include/opencv4 \
+        -DOPENCV_OTHER_INSTALL_PATH=share/opencv4 -DOPENCV_LICENSES_INSTALL_PATH=share/licenses/opencv4
+    grep_or_sed stdc++ "$LOCALDESTDIR/lib/pkgconfig/opencv4.pc" 's/^Libs.private:.*/& -lole32 -lstdc++/'
+    do_checkIfExist
+fi
+
+_check=(libOpenColorIO.a OpenColorIO.pc OpenColorIO/OpenColorIO.h)
+if [[ $ffmpeg != no ]] && enabled libopencolorio &&
+    do_vcs "$SOURCE_REPO_OPENCOLORIO"; then
+    do_uninstall include/OpenColorIO lib/cmake/OpenColorIO lib/OpenColorIO-deps "${_check[@]}"
+    sed -i 's/Platform::filenameToUTF(filepath), mode/Platform::filenameToUTF(filepath).c_str(), mode/' \
+        src/OpenColorIO/transforms/FileTransform.cpp
+    do_cmakeinstall -DOCIO_BUILD_{APPS,TESTS,GPU_TESTS,DOCS,PYTHON,OPENFX,JAVA}=OFF -DOCIO_INSTALL_EXT_PACKAGES=MISSING \
+        -DCMAKE_DISABLE_FIND_PACKAGE_{expat,yaml-cpp,Imath,pystring,minizip-ng}=ON
+    do_install ext/dist/lib/lib*.a lib/OpenColorIO-deps/
+    _ocio_libs=$(cd ext/dist/lib && printf '${libdir}/OpenColorIO-deps/%s ' lib*.a)
+    sed -i -e '/^Cflags:/a Cflags.private: -DOpenColorIO_SKIP_IMPORTS' \
+        -e "/^Libs:/a Requires.private: zlib\nLibs.private: $_ocio_libs-lgdi32 -lstdc++" \
+        "$LOCALDESTDIR/lib/pkgconfig/OpenColorIO.pc"
+    do_checkIfExist
+    unset _ocio_libs
 fi
 
 _check=(libSvtJpegxs.a SvtJpegxs.pc svt-jpegxs/SvtJpegxs{,Dec,Enc}.h)
@@ -1850,11 +1999,29 @@ if [[ $ffmpeg != no ]] && enabled decklink &&
     do_checkIfExist
 fi
 
+_check=(libklvanc.a libklvanc/vanc.h)
+if [[ $ffmpeg != no ]] && enabled libklvanc &&
+    do_vcs "$SOURCE_REPO_LIBKLVANC"; then
+    do_uninstall include/libklvanc "${_check[@]}"
+    sed -i "/subdir('tools')/d" meson.build
+    do_mesoninstall
+    do_checkIfExist
+fi
+
 _check=(libvpl.a vpl.pc)
 if [[ $ffmpeg != no ]] && enabled libvpl &&
     do_vcs "$SOURCE_REPO_LIBVPL" libvpl; then
     do_uninstall include/vpl "${_check[@]}"
     do_cmakeinstall -DUNIX=OFF
+    do_checkIfExist
+fi
+
+_check=(libva{,_win32}.a libva{,-win32}.pc va/va.h)
+if [[ $ffmpeg != no ]] && enabled vaapi &&
+    do_vcs "$SOURCE_REPO_LIBVA"; then
+    do_uninstall include/va "${_check[@]}"
+    sed -i 's/= shared_library(/= library(/' va/meson.build
+    do_mesoninstall -Dwith_win32=yes -Denable_docs=false
     do_checkIfExist
 fi
 
@@ -2355,6 +2522,15 @@ if [[ $ffmpeg != no ]] && enabled libzmq &&
     do_checkIfExist
 fi
 
+_check=(librabbitmq.pc rabbitmq-c/amqp.h)
+if [[ $ffmpeg != no ]] && enabled librabbitmq &&
+    do_vcs "$SOURCE_REPO_RABBITMQ"; then
+    do_uninstall include/rabbitmq-c lib/cmake/rabbitmq-c amqp{,_framing,_tcp_socket}.h \
+        liblibrabbitmq.4.a "${_check[@]}"
+    do_cmakeinstall -DBUILD_STATIC_LIBS=ON -DBUILD_{TOOLS,EXAMPLES,TESTING,API_DOCS}=OFF -DENABLE_SSL_SUPPORT=OFF
+    do_checkIfExist
+fi
+
 # This static shim resolves vulkan-1.dll at runtime
 _check=(libvulkan-1.a vulkan.pc vulkan/vulkan.h share/vulkan/registry/vk.xml)
 if { [[ $vlc = y ]] || { [[ $ffmpeg != no ]] && enabled_any vulkan libplacebo; } ||
@@ -2536,6 +2712,7 @@ if [[ $ffmpeg != no ]]; then
             $'/^Cflags:/a\\\nCflags.private: -DCHROMAPRINT_NODLL'
     fi
     enabled frei0r && do_addOption --extra-libs=-lpsapi
+    enabled libklvanc && do_addOption --extra-libs=-lpthread
     enabled ladspa && do_pacman_install ladspa-sdk
     if enabled vapoursynth && pc_exists "vapoursynth"; then
         _ver=$($PKG_CONFIG --modversion vapoursynth)
@@ -2544,10 +2721,12 @@ if [[ $ffmpeg != no ]]; then
         unset _ver
     fi
     disabled autodetect && enabled iconv && do_addOption --extra-libs=-liconv
-    if enabled cairo; then
+    if enabled_any cairo librsvg; then
         do_pacman_install cairo
         grep_or_sed ole32 "$MINGW_PREFIX"/lib/pkgconfig/cairo.pc \
             's/-lwindowscodecs/& -lole32/'
+        grep_or_sed stdc++ "$MINGW_PREFIX"/lib/pkgconfig/cairo.pc \
+            's/^Libs.private:.*/& -lstdc++/'
         do_addOption --extra-cflags=-DCAIRO_COMPILATION
     fi
 
@@ -2595,6 +2774,10 @@ if [[ $ffmpeg != no ]]; then
 
         # Remove explicit include of DeckLinkAPI_v14_2_1.h since it's merged into the main file for Windows
         enabled decklink && sed -ri 's|#include <DeckLinkAPI_v14_2_1.h>||g' libavdevice/decklink_{dec,enc,common}.cpp
+
+        # openvino.h renames BOOLEAN, so windows.h has to come first
+        enabled libopenvino && grep_or_sed '<windows.h>' libavfilter/dnn/dnn_backend_openvino.c \
+            's|^#include <openvino/c/openvino.h>|#include <windows.h>\n&|'
 
         # Bypass ffmpeg check for audiotoolbox
         enabled audiotoolbox && do_addOption --extra-libs=-lAudioToolboxWrapper && do_addOption --disable-outdev=audiotoolbox &&

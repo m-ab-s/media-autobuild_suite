@@ -122,13 +122,13 @@ libwebp libxml2 libxvid libzimg #mbedtls openssl version3
 :: options also available with the suite
 set ffmpeg_options_full=audiotoolbox cairo chromaprint #cuda-nvcc decklink frei0r ladspa lcms2 ^
 libaribb24 libaribcaption libastcenc libbs2b libcaca libcdio libcodec2 libcurl libdavs2 libdvdnav ^
-libdvdread libfdk-xhe-aac libflite libfribidi libgme libilbc libjxl libkvazaar liblc3 liblcevc-dec liblensfun ^
-libmodplug libmpeghdec liboapv libplacebo libqrencode libquirc librist #librtmp librubberband libssh ^
+libdvdread libfdk-xhe-aac libflite libfribidi libgme libilbc libjxl libklvanc libkvazaar liblc3 liblcevc-dec liblensfun ^
+libmodplug libmpeghdec liboapv libopencolorio libopencv libplacebo libqrencode libquirc librabbitmq librist librsvg #librtmp librubberband libssh ^
 libsvthevc libsvtjpegxs libsvtvp9 libtesseract libuavs3d libvvdec libvvenc libxavs libxavs2 ^
-libxevd libxeve libzmq libzvbi openal vapoursynth vulkan whisper
+libxevd libxeve libzmq libzvbi lv2 openal vaapi vapoursynth vulkan whisper
 
 :: options also available with the suite that add shared dependencies
-set ffmpeg_options_full_shared=opencl
+set ffmpeg_options_full_shared=#libonnxruntime #libopenvino #libtensorflow opencl
 
 :: built-ins
 set mpv_options_builtin="#-Dcplayer=true" #manpage-build #lua #javascript ^

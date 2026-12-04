@@ -47,33 +47,44 @@ Most libs use pkg-config files to check if they exist, so for most libs in this 
     libplacebo
     libpng
     libpsl
+    librabbitmq
     librav1e
+    librsvg-2.0
     librtmp
     libtiff-4
     liburiparser
+    libva
+    libva-win32
     libvmaf
     libvvdec
     libvvenc
     libxml-2.0
     libwebp
     libzen
+    lilv-0
     lsmash
     luajit
+    lv2
     mujs
     neon
     ogg
     openal
     opencl
+    OpenColorIO
+    opencv4
     openssl
     opus
     opusfile
     rubberband
     sdl2-compat
     sdl3
+    serd-0
     shine
     sndfile
+    sord-0
     speex
     spirv-cross
+    sratom-0
     srt
     SvtAv1Dec
     SvtAv1Enc
@@ -95,6 +106,7 @@ Most libs use pkg-config files to check if they exist, so for most libs in this 
     xavs2
     xvc
     zimg
+    zix-0
     zlib
     zvbi-0.2 (libzvbi)
 
@@ -106,6 +118,7 @@ To recompile these libs, delete `<libname>.a` with the same name in `/local[32|6
     libflite
     libglslang
     libgpac_static
+    libklvanc
     libmujs
     libpython311
     libshaderc_combined
