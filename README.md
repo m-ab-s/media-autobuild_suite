@@ -182,6 +182,9 @@ For information about the compiler environment see the wiki, there you also have
         - libopenh264 (official binaries)
             - disabled by default
             - OpenH264 Video Codec provided by Cisco Systems, Inc.
+        - libopenvino (official binaries)
+            - disabled by default
+            - requires the OpenVINO runtime DLLs (about 230 MB), which are installed next to ffmpeg.exe
         - opencl (headers and import definitions from Khronos git)
             - requires OpenCL.dll and an OpenCL implementation at runtime
 

@@ -801,6 +801,27 @@ if [[ $ffmpeg != no ]] && enabled libonnxruntime; then
     unset _ortver
 fi
 
+if [[ $ffmpeg != no ]] && enabled libopenvino; then
+    do_simple_print "${orange}FFmpeg will depend on the OpenVINO runtime DLLs$reset"
+    _ovver=2026.5.0
+    _ovbuild=23836.73088206582
+    _check=(libopenvino_c.a bin-video/openvino_c.dll openvino/c/openvino.h)
+    if files_exist "${_check[@]}" &&
+        get_dll_version "$LOCALDESTDIR/bin-video/openvino_c.dll" | grep -Fq "$_ovver"; then
+        do_print_status "openvino $_ovver" "$green" "Up-to-date"
+    elif do_wget "https://storage.openvinotoolkit.org/repositories/openvino/packages/${_ovver%.*}/windows/openvino_toolkit_windows_$_ovver.${_ovbuild}_x86_64.zip" \
+        "openvino-$_ovver.zip"; then
+        do_uninstall include/openvino "${_check[@]}"
+        mkdir -p "$LOCALDESTDIR/include/openvino"
+        cp -rf runtime/include/openvino/c "$LOCALDESTDIR/include/openvino/"
+        do_install runtime/lib/intel64/Release/openvino_c.lib libopenvino_c.a
+        rm -f runtime/3rdparty/tbb/bin/*_debug.dll
+        do_install runtime/bin/intel64/Release/* runtime/3rdparty/tbb/bin/*.dll bin-video/
+        do_checkIfExist
+    fi
+    unset _ovver _ovbuild
+fi
+
 if { [[ $ffmpeg != no || $standalone = y ]] && enabled libtesseract; } ||
     ! mpv_disabled libarchive; then
     do_pacman_install libarchive
@@ -2723,6 +2744,10 @@ if [[ $ffmpeg != no ]]; then
 
         # Remove explicit include of DeckLinkAPI_v14_2_1.h since it's merged into the main file for Windows
         enabled decklink && sed -ri 's|#include <DeckLinkAPI_v14_2_1.h>||g' libavdevice/decklink_{dec,enc,common}.cpp
+
+        # openvino.h renames BOOLEAN, so windows.h has to come first
+        enabled libopenvino && grep_or_sed '<windows.h>' libavfilter/dnn/dnn_backend_openvino.c \
+            's|^#include <openvino/c/openvino.h>|#include <windows.h>\n&|'
 
         # Bypass ffmpeg check for audiotoolbox
         enabled audiotoolbox && do_addOption --extra-libs=-lAudioToolboxWrapper && do_addOption --disable-outdev=audiotoolbox &&
