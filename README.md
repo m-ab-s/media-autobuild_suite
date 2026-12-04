@@ -138,6 +138,7 @@ For information about the compiler environment see the wiki, there you also have
         - libmpeghdec (git)
             - needs non-free license
         - liboapv (git)
+        - libopencolorio (git)
         - libopencv (git, 4.x branch)
             - only the core and imgproc modules are built
         - libopenh264 (git)
