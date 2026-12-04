@@ -148,6 +148,7 @@ For information about the compiler environment see the wiki, there you also have
         - libquirc (git)
         - librabbitmq (rabbitmq-c, git)
         - librist (git)
+        - librsvg (git)
         - librtmp (git)
             - disabled by default
         - librubberband (git)
