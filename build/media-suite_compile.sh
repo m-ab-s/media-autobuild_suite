@@ -827,7 +827,7 @@ if { { [[ $ffmpeg != no ]] && enabled librubberband; } ||
 fi
 
 _check=(libzimg.{,l}a zimg.pc zimg{.h,++.hpp})
-if [[ $ffmpeg != no ]] && enabled libzimg &&
+if [[ $ffmpeg != no ]] && enabled_any libzimg libvmaf &&
     do_vcs "$SOURCE_REPO_ZIMG"; then
     do_git_submodule
     do_uninstall "${_check[@]}"
@@ -1397,6 +1397,7 @@ else
     pc_exists vpx || do_removeOption --enable-libvpx
 fi
 
+_deps=(libzimg.a)
 _check=(libvmaf.{a,pc} libvmaf/libvmaf.h)
 [[ $standalone = y ]] && _check+=(bin-video/vmaf.exe)
 if [[ $ffmpeg != no ]] && enabled libvmaf &&
@@ -1406,7 +1407,8 @@ if [[ $ffmpeg != no ]] && enabled libvmaf &&
     cd_safe libvmaf
     extracommands=()
     [[ $standalone = y ]] || extracommands+=(-Denable_tools=false)
-    do_mesoninstall video -Denable_float=true -Dbuilt_in_models=true -Denable_tests=false "${extracommands[@]}"
+    do_mesoninstall video -Denable_{float,zimg}=true -Dbuilt_in_models=true \
+        -Denable_{tests,docs}=false "${extracommands[@]}"
     do_checkIfExist
     unset extracommands
 fi
@@ -2510,7 +2512,7 @@ if [[ $ffmpeg != no ]]; then
         [[ -n $_openh264_ver && -n $_openh264_dll ]] ||
             do_exit_prompt "Could not determine the installed OpenH264 version or DLL filename."
         if test_newer "$MINGW_PREFIX/bin/$_openh264_dll" "$LOCALDESTDIR/bin-video/$_openh264_dll" ||
-            ! get_dll_version "$LOCALDESTDIR/bin-video/$_openh264_dll" | grep -F "$_openh264_ver" >/dev/null; then
+            ! grep -Fq "$_openh264_ver" < <(get_dll_version "$LOCALDESTDIR/bin-video/$_openh264_dll"); then
             pushd "$LOCALDESTDIR/bin-video" >/dev/null || do_exit_prompt "Did you delete the bin-video folder?"
             do_wget -c -r -q \
                 "https://ciscobinary.openh264.org/openh264-${_openh264_ver}-win64.dll.bz2" \
