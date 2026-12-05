@@ -1398,6 +1398,7 @@ else
     pc_exists vpx || do_removeOption --enable-libvpx
 fi
 
+enabled libzimg && _deps=(libzimg.a)
 _check=(libvmaf.{a,pc} libvmaf/libvmaf.h)
 [[ $standalone = y ]] && _check+=(bin-video/vmaf.exe)
 if [[ $ffmpeg != no ]] && enabled libvmaf &&
@@ -1407,7 +1408,9 @@ if [[ $ffmpeg != no ]] && enabled libvmaf &&
     cd_safe libvmaf
     extracommands=()
     [[ $standalone = y ]] || extracommands+=(-Denable_tools=false)
-    do_mesoninstall video -Denable_float=true -Dbuilt_in_models=true -Denable_tests=false "${extracommands[@]}"
+    enabled libzimg && extracommands+=(-Denable_zimg=true) # for vmaf v1 hdr models
+    do_mesoninstall video -Denable_float=true -Dbuilt_in_models=true \
+        -Denable_{tests,docs}=false "${extracommands[@]}"
     do_checkIfExist
     unset extracommands
 fi
