@@ -1799,7 +1799,7 @@ create_debug_link() {
 do_dlltool() (
     local lib="$1" def="$2"
     shift 2
-    if dlltool --help | grep llvm >/dev/null; then
+    if grep -q llvm < <(dlltool --help); then
         # llvm's dlltool does not support delay import libraries.
         # Until I can find a better way than just injecting `-Wl,--delayload=a.dll` into the LDFLAGS,
         # ignore them for now.
