@@ -2511,7 +2511,7 @@ if [[ $ffmpeg != no ]]; then
         [[ -n $_openh264_ver && -n $_openh264_dll ]] ||
             do_exit_prompt "Could not determine the installed OpenH264 version or DLL filename."
         if test_newer "$MINGW_PREFIX/bin/$_openh264_dll" "$LOCALDESTDIR/bin-video/$_openh264_dll" ||
-            ! get_dll_version "$LOCALDESTDIR/bin-video/$_openh264_dll" | grep -Fq "$_openh264_ver"; then
+            ! get_dll_version "$LOCALDESTDIR/bin-video/$_openh264_dll" | grep -F "$_openh264_ver" >/dev/null; then
             pushd "$LOCALDESTDIR/bin-video" >/dev/null || do_exit_prompt "Did you delete the bin-video folder?"
             do_wget -c -r -q \
                 "https://ciscobinary.openh264.org/openh264-${_openh264_ver}-win64.dll.bz2" \
@@ -2794,7 +2794,7 @@ if [[ $mpv != n ]] && pc_exists libavcodec libavformat libswscale libavfilter; t
         do_simple_print "You can find these in your browser's installation directory, usually."
         do_uninstall include/{EGL,GLES{2,3},KHR,platform} angle_gl.h \
             lib{GLESv2,EGL}.a "${_check[@]}"
-        cp -rf include/{EGL,KHR} "$LOCALDESTDIR/include/"
+        cp -Rf include/{EGL,KHR} "$LOCALDESTDIR/include/"
         do_checkIfExist
     elif ! mpv_disabled egl-angle && ! files_exist "${_check[@]}"; then
         mpv_disable egl-angle
