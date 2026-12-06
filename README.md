@@ -165,8 +165,7 @@ For information about the compiler environment see the wiki, there you also have
         - lv2 (lilv, git)
         - openal (git)
         - vaapi (libva, git)
-            - requires the VA-on-D3D12 driver (vaon12_drv_video.dll from Mesa) at runtime
-            - set LIBVA_DRIVERS_PATH to the folder that contains the driver
+            - needs the VA-on-D3D12 driver from Mesa to be used, see [Notes about VAAPI](#notes-about-vaapi)
         - vapoursynth (R82)
         - vulkan (git)
         - whisper (whisper.cpp, git)
@@ -489,6 +488,18 @@ Beware as they may change in the future.
 ## Notes about Vulkan-Loader
 
 Libplacebo and mpv needs Vulkan-Loader.And Vulkan-Loader of this suite uses the statically linked [Vulkan-Shim-Loader](https://github.com/BtbN/Vulkan-Shim-Loader), which loads `vulkan-1.dll`(usually installed with the graphics driver) at runtime. Thus the suite does not support `--enable-vulkan-static` for FFmpeg.
+
+## Notes about VAAPI
+
+libva is linked statically, so FFmpeg runs without any extra files when `vaapi` is enabled. The VAAPI driver is only loaded when a VAAPI device is opened, for example with `-hwaccel vaapi` or `-init_hw_device vaapi`. On Windows the driver is `vaon12` from Mesa, which works on GPUs with D3D12 video support.
+
+To use it:
+
+1. Download Microsoft's [Video Acceleration Compatibility Pack](https://www.nuget.org/packages/Microsoft.Direct3D.VideoAccelerationCompatibilityPack). It's a NuGet package, which is a zip archive.
+2. Copy `vaon12_drv_video.dll` and `dxil.dll` from `build/native/x64/bin` into a folder of your choice.
+3. Set the `LIBVA_DRIVERS_PATH` environment variable to that folder.
+
+`vaon12` is the default driver name on Windows, so `LIBVA_DRIVER_NAME` doesn't need to be set.
 
 ## Notes about CUDA SDK
 
