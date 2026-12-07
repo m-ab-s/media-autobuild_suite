@@ -3050,6 +3050,12 @@ if [[ $vlc = y ]] && pc_exists libavcodec libavformat libswscale; then
         do_patch "$_mabs_vlc/0001-qt-meson-fix-the-QT_INSTALL_BINS-lookup.patch" am
         do_patch "$_mabs_vlc/0002-qt-meson-add-the-qtconf-option.patch" am
         do_patch "$_mabs_vlc/0003-qt-get-QRhiImplementation-without-a-patched-Qt.patch" am
+        # VLC (b47cfd4c7 / a9588c851) unconditionally installs libbluray's BD-J jars on
+        # Windows, but the suite builds libbluray with -Dbdj_jar=disabled when no JDK 8 is
+        # found, so meson setup dies with "File .../share/java/libbluray-j2se-*.jar does not
+        # exist". Only install the jars when libbluray actually produced them.
+        grep_or_sed "import\('fs'\).exists" modules/access/meson.build \
+            "/^ *if host_system == 'windows'\$/{N;/# BD-J JAR/s|'windows'|'windows' and import('fs').exists(libbluray_dep.get_variable(pkgconfig: 'prefix') / 'share/java/libbluray-j2se-' + libbluray_dep.version() + '.jar')|}"
         _qt=$(cygpath -m "$MINGW_PREFIX/qt6-static") _qtconf=$(cygpath -m "$PWD")/qt.conf
         printf '%s\n' '[Paths]' "Prefix=$_qt" Headers=include/qt6 {Arch,Host,}Data=share/qt6 \
             {Host,}LibraryExecutables=share/qt6/bin Plugins=share/qt6/plugins \
