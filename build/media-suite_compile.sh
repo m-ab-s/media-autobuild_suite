@@ -3065,8 +3065,11 @@ if [[ $vlc = y ]] && pc_exists libavcodec libavformat libswscale; then
             modules/gui/qt/D3D12MemAlloc.h
         _cxxlib=-l:libstdc++.a
         [[ $CC = *clang ]] && _cxxlib=-l:libc++.a
+        # MSYS2's libmodplug.pc lacks -DMODPLUG_STATIC (VLC's own contrib patches it in), so
+        # modplug.h declares dllimport symbols and linking the static .a into the mod plugin
+        # fails with "undefined reference to `__imp_ModPlug_*'". Same define ffmpeg uses above.
         C_INCLUDE_PATH=$(cygpath -m "$LOCALDESTDIR/include") \
-        CFLAGS+=" -DGNUTLS_INTERNAL_BUILD" \
+        CFLAGS+=" -DGNUTLS_INTERNAL_BUILD -DMODPLUG_STATIC" \
         LDFLAGS+=" -L$(cygpath -m "$LOCALDESTDIR/lib") -liconv $_cxxlib" \
             do_mesoninstall --prefix="$LOCALDESTDIR/vlc" --default-library=shared --native-file="$(cygpath -m "$PWD")/qt6.ini" \
             -D{tests,ncurses,nsis,wix}=disabled -Dqt=enabled -Dqtconf="$_qtconf" -Dmerge-ffmpeg=true
