@@ -207,7 +207,7 @@ For information about the compiler environment see the wiki, there you also have
     - jpeg-xl tools (git)
     - jq (git)
     - kvazaar (git)
-    - lame (3.100)
+    - lame (4.1)
     - libaacs (git) (shared)
     - libavif (git) with following encoders/decoders:
         - aom (enc/dec)
