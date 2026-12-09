@@ -957,11 +957,7 @@ if [[ $ffmpeg != no || $sox != n ]]; then
         do_pacman_install twolame
         do_addOption --extra-cflags=-DLIBTWOLAME_STATIC
     fi
-    if enabled libmp3lame; then
-        do_pacman_install lame
-        grep_or_sed 'libmpg123' "$MINGW_PREFIX/lib/pkgconfig/lame.pc" \
-            '/^Libs:/i Requires.private: libmpg123'
-    fi
+    enabled libmp3lame && do_pacman_install lame
 fi
 
 _check=(libilbc.{a,pc} ilbc.h)
@@ -1158,20 +1154,17 @@ fi
 if [[ $standalone = y ]] && enabled libmp3lame; then
     _check=(bin-audio/lame.exe)
     if files_exist "${_check[@]}" &&
-        grep -q "LAME4.0" "$LOCALDESTDIR/bin-audio/lame.exe"; then
-        do_print_status "lame 4.0" "$green" "Up-to-date"
+        grep -q "LAME4.1" "$LOCALDESTDIR/bin-audio/lame.exe"; then
+        do_print_status "lame 4.1" "$green" "Up-to-date"
     elif do_wget_sf \
-            -h 3df5124d5ad3a98312ffd7ba6a9b36230e4f8a3e66d3ce0f425e336c32d216eb \
-            "lame/lame/4.0/lame-4.0.tar.gz"; then
+            -h 9e429838b6f7d222c1c8b13aba22adf51a3dbb5e85ef835a1a9dc3d17967bb11 \
+            "lame/lame/4.1/lame-4.1.tar.gz"; then
         do_uninstall include/lame libmp3lame.{,l}a "${_check[@]}"
         do_pacman_install mpg123
         _mingw_patches_lame="https://raw.githubusercontent.com/msys2/MINGW-packages/master/mingw-w64-lame"
-        do_patch "$_mingw_patches_lame/0005-no-gtk.all.patch"
-        do_patch "$_mingw_patches_lame/0006-dont-use-outdated-symbol-list.patch"
         do_patch "$_mingw_patches_lame/0008-skip-termcap.patch"
-        do_patch "$_mingw_patches_lame/0010-frontend-utf8-id3v2-setters.patch"
         do_autoreconf
-        do_separate_conf --enable-nasm
+        do_separate_conf
         do_make
         do_install frontend/lame.exe bin-audio/
         do_checkIfExist
