@@ -105,7 +105,7 @@ For information about the compiler environment see the wiki, there you also have
             - needs non-free license
             - disabled by default
             - disabled if cuda-llvm is enabled
-        - decklink (12.5.1)
+        - decklink (16.6)
             - needs non-free license
         - frei0r (git)
         - ladspa (MSYS2 package)
