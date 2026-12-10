@@ -491,7 +491,7 @@ fi
 
 if enabled_any gnutls librtmp || [[ $rtmpdump = y || $curl = gnutls || $vlc = y ]]; then
     do_pacman_install nettle
-    grep_and_sed '__declspec(__dllimport__)' "$MINGW_PREFIX"/include/gmp.h \
+    grep_and_sed '__declspec\(__dllimport__\)' "$MINGW_PREFIX"/include/gmp.h \
         's|__declspec\(__dllimport__\)||g' "$MINGW_PREFIX"/include/gmp.h
     _check=(libgnutls.{,l}a gnutls.pc)
     _gnutls_ver=3.8.13
@@ -2720,7 +2720,7 @@ if [[ $ffmpeg != no ]]; then
 
         if enabled gmp; then
             do_pacman_install gmp
-            grep_and_sed '__declspec(__dllimport__)' "$MINGW_PREFIX"/include/gmp.h \
+            grep_and_sed '__declspec\(__dllimport__\)' "$MINGW_PREFIX"/include/gmp.h \
                 's|__declspec\(__dllimport__\)||g' "$MINGW_PREFIX"/include/gmp.h
         fi
 
