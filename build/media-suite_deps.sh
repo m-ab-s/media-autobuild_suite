@@ -143,6 +143,7 @@ SOURCE_REPO_VLC=https://code.videolan.org/videolan/vlc.git
 SOURCE_REPO_VOAMRWBENC=https://git.code.sf.net/p/opencore-amr/vo-amrwbenc
 SOURCE_REPO_VORBIS_TOOLS=https://github.com/xiph/vorbis-tools.git
 SOURCE_REPO_VPX=https://chromium.googlesource.com/webm/libvpx
+SOURCE_REPO_VULKAN_HEADERS=https://github.com/KhronosGroup/Vulkan-Headers.git#tag=LATEST
 SOURCE_REPO_VULKAN_SHIM=https://github.com/BtbN/Vulkan-Shim-Loader.git
 SOURCE_REPO_WHISPER=https://github.com/ggml-org/whisper.cpp.git
 SOURCE_REPO_X264=https://code.videolan.org/videolan/x264.git
