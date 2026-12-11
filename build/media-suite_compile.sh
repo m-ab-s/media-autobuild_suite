@@ -2462,20 +2462,26 @@ if [[ $ffmpeg != no ]] && enabled librabbitmq &&
     do_checkIfExist
 fi
 
-# This static shim resolves vulkan-1.dll at runtime
-_check=(libvulkan-1.a vulkan.pc vulkan/vulkan.h share/vulkan/registry/vk.xml)
 if { [[ $vlc = y ]] || { [[ $ffmpeg != no ]] && enabled_any vulkan libplacebo; } ||
-     { [[ $mpv != n ]] && ! mpv_disabled_any vulkan libplacebo; } } &&
-    do_vcs "$SOURCE_REPO_VULKAN_SHIM"; then
-    do_git_submodule
-    # Remove the old static loader and its metadata
-    do_uninstall "${_check[@]}" libvulkan.a d3d{kmthk,ukmdt}.h \
-        include/{vulkan,vk_video} share/vulkan/registry \
-        lib/cmake/VulkanLoader share/cmake/VulkanHeaders
-    # Vulkan-Headers' named modules are disabled for ccache/clang-scan-deps.
-    do_cmakeinstall -DVULKAN_SHIM_IMPERSONATE=ON \
-        -DVULKAN_HEADERS_ENABLE_INSTALL=ON -DVULKAN_HEADERS_ENABLE_{MODULE,TESTS}=OFF
-    do_checkIfExist
+     { [[ $mpv != n ]] && ! mpv_disabled_any vulkan libplacebo; } }; then
+    _check=(share/vulkan/registry/vk.xml vulkan/vulkan.h)
+    if do_vcs "$SOURCE_REPO_VULKAN_HEADERS" Vulkan-Headers; then
+        do_uninstall include/{vulkan,vk_video} share/vulkan/registry share/cmake/VulkanHeaders
+        # Vulkan-Headers' named modules are disabled for ccache/clang-scan-deps.
+        do_cmakeinstall -DVULKAN_HEADERS_ENABLE_INSTALL=ON -DVULKAN_HEADERS_ENABLE_{MODULE,TESTS}=OFF
+        do_checkIfExist
+    fi
+
+    # This static shim resolves vulkan-1.dll at runtime
+    _check=(libvulkan-1.a vulkan.pc)
+    _deps=(share/vulkan/registry/vk.xml vulkan/vulkan.h)
+    if do_vcs "$SOURCE_REPO_VULKAN_SHIM" Vulkan-Shim-Loader; then
+        rm -rf Vulkan-Headers
+        cp -R "$LOCALBUILDDIR/Vulkan-Headers-git" Vulkan-Headers
+        do_uninstall "${_check[@]}" libvulkan.a d3d{kmthk,ukmdt}.h lib/cmake/VulkanLoader
+        do_cmakeinstall -DVULKAN_SHIM_IMPERSONATE=ON -DVULKAN_HEADERS_ENABLE_{INSTALL,MODULE,TESTS}=OFF
+        do_checkIfExist
+    fi
 fi
 
 # FFmpeg's swscale SPIR-V backend checks for installed SPIRV-Headers.
