@@ -3129,8 +3129,16 @@ fi
 enabled openssl && hide_libressl -R
 
 if [[ $cyanrip = y ]]; then
-    do_pacman_install libcdio-paranoia jansson
+    do_pacman_install libcdio-paranoia
     sed -ri 's;-R[^ ]*;;g' "$MINGW_PREFIX/lib/pkgconfig/libcdio.pc"
+
+    _check=(libjansson.a jansson{.pc,.h,_config.h})
+    if do_vcs "$SOURCE_REPO_JANSSON"; then
+        do_pacman_remove jansson
+        do_uninstall lib/cmake/jansson "${_check[@]}"
+        do_cmakeinstall -DJANSSON_{EXAMPLES,BUILD_DOCS}=OFF -DJANSSON_WITHOUT_TESTS=ON
+        do_checkIfExist
+    fi
 
     _check=(libneon.a neon.pc neon/ne_utils.h)
     if do_vcs "$SOURCE_REPO_NEON"; then
