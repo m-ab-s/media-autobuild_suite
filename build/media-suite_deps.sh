@@ -145,6 +145,7 @@ SOURCE_REPO_SVTHEVC=https://github.com/OpenVisualCloud/SVT-HEVC.git
 SOURCE_REPO_SVTVP9=https://github.com/OpenVisualCloud/SVT-VP9.git
 SOURCE_REPO_SVTJXS=https://github.com/OpenVisualCloud/SVT-JPEG-XS.git
 SOURCE_REPO_TESSERACT=https://github.com/tesseract-ocr/tesseract.git
+SOURCE_REPO_TWOLAME=https://github.com/njh/twolame.git
 SOURCE_REPO_UAVS3D=https://github.com/uavs3/uavs3d.git
 SOURCE_REPO_URIPARSER=https://github.com/uriparser/uriparser.git
 SOURCE_REPO_UVG266=https://github.com/ultravideo/uvg266.git

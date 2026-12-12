@@ -1006,10 +1006,18 @@ if [[ $ffmpeg != no || $sox != n ]]; then
         do_separate_confmakeinstall --disable-examples
         do_checkIfExist
     fi
-    if enabled libtwolame; then
-        do_pacman_install twolame
-        do_addOption --extra-cflags=-DLIBTWOLAME_STATIC
+    _check=(libtwolame.a twolame.{pc,h})
+    if enabled libtwolame && do_vcs "$SOURCE_REPO_TWOLAME"; then
+        do_pacman_remove twolame
+        do_uninstall libtwolame.la "${_check[@]}"
+        do_autoreconf
+        do_separate_conf --disable-sndfile
+        do_make -C libtwolame
+        do_makeinstall -C libtwolame
+        do_install twolame.pc lib/pkgconfig/
+        do_checkIfExist
     fi
+    enabled libtwolame && do_addOption --extra-cflags=-DLIBTWOLAME_STATIC
     enabled libmp3lame && do_pacman_install lame
 fi
 
