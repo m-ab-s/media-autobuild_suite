@@ -2205,24 +2205,26 @@ else
 fi
 pc_exists x265 && sed -i 's|-lmingwex||g' "$(file_installed x265.pc)"
 
-_check=(libxvidcore.a bin-video/xvid_encraw.exe xvid.h)
-if enabled libxvid && [[ $standalone = y ]] &&
-    do_vcs "$SOURCE_REPO_XVID"; then
+_check=(libxvidcore.a xvid.h)
+[[ $standalone = y ]] && _check+=(bin-video/xvid_encraw.exe)
+if enabled libxvid && do_vcs "$SOURCE_REPO_XVID"; then
     do_pacman_install yasm
     do_patch "https://github.com/m-ab-s/xvid/compare/lighde.patch" am
     do_patch "https://github.com/m-ab-s/xvid/compare/mabs.patch" am
     do_pacman_remove xvidcore
-    do_uninstall "${_check[@]}"
+    do_uninstall bin-video/{libxvidcore.dll,xvid_encraw.exe} "${_check[@]}"
     cd_safe xvidcore/build/generic
     log "bootstrap" ./bootstrap.sh
     do_configure
     do_make
     do_install ../../src/xvid.h include/
     do_install '=build/libxvidcore.a' libxvidcore.a
-    do_install '=build/libxvidcore.dll' bin-video/
-    cd_safe ../../examples
-    do_make xvid_encraw
-    do_install xvid_encraw.exe bin-video/
+    if [[ $standalone = y ]]; then
+        do_install '=build/libxvidcore.dll' bin-video/
+        cd_safe ../../examples
+        do_make xvid_encraw
+        do_install xvid_encraw.exe bin-video/
+    fi
     do_checkIfExist
 fi
 
@@ -2586,11 +2588,6 @@ if [[ $ffmpeg != no ]]; then
     enabled libsnappy && do_pacman_install snappy
     if { enabled amf || ! disabled_any autodetect amf; } && do_pacman_install amf-headers; then
         do_uninstall include/AMF
-    fi
-    if enabled libxvid && [[ $standalone = n ]]; then
-        do_pacman_install xvidcore
-        [[ -f $MINGW_PREFIX/lib/xvidcore.a ]] && mv -f "$MINGW_PREFIX"/lib/{,lib}xvidcore.a
-        [[ -f $MINGW_PREFIX/lib/xvidcore.dll.a ]] && mv -f "$MINGW_PREFIX"/lib/xvidcore.dll.a{,.dyn}
     fi
     if enabled libssh; then
         do_pacman_install libssh
