@@ -113,6 +113,7 @@ SOURCE_REPO_OPENAL=https://github.com/kcat/openal-soft.git
 SOURCE_REPO_OPENAPV=https://github.com/AcademySoftwareFoundation/openapv.git
 SOURCE_REPO_OPENCOLORIO=https://github.com/AcademySoftwareFoundation/OpenColorIO.git
 SOURCE_REPO_OPENCLHEADERS=https://github.com/KhronosGroup/OpenCL-Headers.git
+SOURCE_REPO_OPENCOREAMR=https://git.code.sf.net/p/opencore-amr/code
 SOURCE_REPO_OPENCV=https://github.com/opencv/opencv.git#branch=4.x
 SOURCE_REPO_OPENH264=https://github.com/cisco/openh264.git
 SOURCE_REPO_OPENJPEG=https://github.com/uclouvain/openjpeg.git

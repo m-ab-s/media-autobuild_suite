@@ -998,7 +998,14 @@ do_simple_print -p '\n\t'"${orange}Starting $bits compilation of audio tools${re
 
 [[ $sox != n ]] && do_pacman_install wavpack
 if [[ $ffmpeg != no || $sox != n ]]; then
-    enabled_any libopencore-amr{wb,nb} && do_pacman_install opencore-amr
+    _check=(libopencore-amr{nb,wb}.a opencore-amr{nb,wb}.pc opencore-amrnb/interf_dec.h opencore-amrwb/dec_if.h)
+    if enabled_any libopencore-amr{wb,nb} && do_vcs "$SOURCE_REPO_OPENCOREAMR" opencore-amr; then
+        do_pacman_remove opencore-amr
+        do_uninstall include/opencore-amr{nb,wb} libopencore-amr{nb,wb}.la "${_check[@]}"
+        do_autoreconf
+        do_separate_confmakeinstall --disable-examples
+        do_checkIfExist
+    fi
     if enabled libtwolame; then
         do_pacman_install twolame
         do_addOption --extra-cflags=-DLIBTWOLAME_STATIC
