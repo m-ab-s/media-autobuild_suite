@@ -2657,7 +2657,14 @@ if [[ $ffmpeg != no ]]; then
     enabled libcaca && do_pacman_install libcaca
     grep_or_sed 'CACA_STATIC' "$MINGW_PREFIX/lib/pkgconfig/caca.pc" \
         $'/^Cflags:/a\\\nCflags.private: -DCACA_STATIC\n/Requires:/s|[[:blank:]]*$| zlib|;s|[[:blank:]]+-lz||'
-    enabled libmodplug && do_addOption --extra-cflags=-DMODPLUG_STATIC && do_pacman_install libmodplug
+    _check=(libmodplug.{a,pc} libmodplug/modplug.h)
+    if enabled libmodplug && do_vcs "$SOURCE_REPO_LIBMODPLUG"; then
+        do_pacman_remove libmodplug
+        do_uninstall include/libmodplug "${_check[@]}"
+        do_cmakeinstall
+        do_checkIfExist
+    fi
+    enabled libmodplug && do_addOption --extra-cflags=-DMODPLUG_STATIC
     enabled libopenjpeg && do_pacman_install openjpeg2
     if enabled libopenh264 && [[ $openh264 != source ]]; then
         do_uninstall q include/wels libopenh264.a openh264.pc
