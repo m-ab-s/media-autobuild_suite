@@ -2631,7 +2631,13 @@ if [[ $ffmpeg != no ]]; then
     do_pacman_remove python-rst2pdf
     do_pacman_install -m texinfo
     enabled libgsm && do_pacman_install gsm
-    enabled libsnappy && do_pacman_install snappy
+    _check=(libsnappy.a snappy{,-c}.h)
+    if enabled libsnappy && do_vcs "$SOURCE_REPO_SNAPPY"; then
+        do_pacman_remove snappy
+        do_uninstall include/snappy-{sinksource,stubs-public}.h lib/cmake/Snappy "${_check[@]}"
+        do_cmakeinstall -DSNAPPY_BUILD_{TESTS,BENCHMARKS}=OFF
+        do_checkIfExist
+    fi
     if { enabled amf || ! disabled_any autodetect amf; } && do_pacman_install amf-headers; then
         do_uninstall include/AMF
     fi
