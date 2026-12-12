@@ -2999,7 +2999,13 @@ if [[ $mpv != n ]] && pc_exists libavcodec libavformat libswscale libavfilter; t
         unset _luajit_args
     fi
 
-    ! mpv_disabled uchardet && do_pacman_install uchardet
+    _check=(libuchardet.a uchardet.pc uchardet/uchardet.h)
+    if ! mpv_disabled uchardet && do_vcs "$SOURCE_REPO_UCHARDET"; then
+        do_pacman_remove uchardet
+        do_uninstall include/uchardet lib/cmake/uchardet "${_check[@]}"
+        do_cmakeinstall -DBUILD_BINARY=OFF
+        do_checkIfExist
+    fi
     ! mpv_disabled libarchive && do_pacman_install libarchive
 
     _check=(EGL/egl.h)
