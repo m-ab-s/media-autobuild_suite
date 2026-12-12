@@ -1102,7 +1102,8 @@ if enabled libopus && [[ $standalone = y || $sox != n ]]; then
 
     _check=(libopusenc.{{,l}a,pc} opus/opusenc.h)
     _deps=(opus.pc)
-    if [[ $standalone = y ]] && do_vcs "$SOURCE_REPO_LIBOPUSENC"; then
+    if [[ $standalone = y || $sox = ng || $sox = both ]] && do_vcs "$SOURCE_REPO_LIBOPUSENC"; then
+        do_pacman_remove libopusenc
         do_uninstall "${_check[@]}"
         do_autogen
         do_separate_confmakeinstall --disable-{examples,doc}
@@ -1248,12 +1249,7 @@ _deps=(libsndfile.a opus.pc "$MINGW_PREFIX"/lib/libmp3lame.a)
 if [[ $sox = ng || $sox = both ]]; then
     do_pacman_install libmad libid3tag speexdsp
     extracommands=()
-    if enabled libopus; then
-        # libopusenc is what lets sox_ng write opus, not just read it
-        [[ $standalone = y ]] || do_pacman_install libopusenc
-    else
-        extracommands+=(--without-opus)
-    fi
+    enabled libopus || extracommands+=(--without-opus)
     if do_vcs "$SOURCE_REPO_SOX_NG" sox_ng; then
         do_uninstall sox_ng.{pc,h} bin-audio/{soxi,play,rec}_ng.exe libsox_ng.{,l}a "${_check[@]}"
         do_autoreconf
