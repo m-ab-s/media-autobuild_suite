@@ -128,7 +128,7 @@ libsvthevc libsvtjpegxs libsvtvp9 libtesseract libuavs3d libvvdec libvvenc libxa
 libxevd libxeve libzmq libzvbi lv2 openal vaapi vapoursynth vulkan whisper
 
 :: options also available with the suite that add shared dependencies
-set ffmpeg_options_full_shared=opencl
+set ffmpeg_options_full_shared=#libonnxruntime #libopenvino #libtensorflow opencl
 
 :: built-ins
 set mpv_options_builtin="#-Dcplayer=true" #manpage-build #lua #javascript ^

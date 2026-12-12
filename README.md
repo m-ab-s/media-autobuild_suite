@@ -176,9 +176,21 @@ For information about the compiler environment see the wiki, there you also have
             - requires a whisper.cpp model file at runtime
             - uses Vulkan for GPU acceleration if vulkan is enabled
     - Full shared dependencies (in addition to Full)
+        - libonnxruntime (official NuGet package)
+            - disabled by default
+            - CPU-only build, without CUDA or DirectML
+            - requires onnxruntime.dll, which is installed next to ffmpeg.exe
         - libopenh264 (official binaries)
             - disabled by default
             - OpenH264 Video Codec provided by Cisco Systems, Inc.
+        - libopenvino (official binaries)
+            - disabled by default
+            - requires the OpenVINO runtime DLLs (about 230 MB), which are installed next to ffmpeg.exe
+        - libtensorflow (official binaries, 2.18.1)
+            - disabled by default
+            - CPU-only build, without CUDA
+            - requires tensorflow.dll (about 950 MB), which is installed next to ffmpeg.exe
+            - 2.18.1 is the last version with Windows binaries
         - opencl (headers and import definitions from Khronos git)
             - requires OpenCL.dll and an OpenCL implementation at runtime
 
