@@ -10,6 +10,7 @@ SOURCE_REPO_AUDIOTOOLBOX=https://github.com/cynagenautes/AudioToolboxWrapper.git
 SOURCE_REPO_AV1AN=https://github.com/rust-av/Av1an.git
 SOURCE_REPO_AVISYNTH=https://github.com/AviSynth/AviSynthPlus.git
 SOURCE_REPO_BROTLI=https://github.com/google/brotli.git
+SOURCE_REPO_CHROMAPRINT=https://github.com/acoustid/chromaprint.git
 SOURCE_REPO_CODEC2=https://github.com/drowe67/codec2.git
 SOURCE_REPO_CURL=https://github.com/curl/curl.git
 SOURCE_REPO_CYANRIP=https://github.com/cyanreg/cyanrip.git

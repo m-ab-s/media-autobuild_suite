@@ -2701,11 +2701,14 @@ if [[ $ffmpeg != no ]]; then
         rm -f "$LOCALDESTDIR/bin-video/libopenh264.dll.bz2"
         unset _openh264_ver _openh264_dll
     fi
-    if enabled chromaprint; then
-        do_pacman_remove fftw
-        do_pacman_install chromaprint
-        grep_or_sed 'CHROMAPRINT_NODLL' "$MINGW_PREFIX/lib/pkgconfig/libchromaprint.pc" \
-            $'/^Cflags:/a\\\nCflags.private: -DCHROMAPRINT_NODLL'
+    _check=(libchromaprint.{a,pc} chromaprint.h)
+    if enabled chromaprint && do_vcs "$SOURCE_REPO_CHROMAPRINT"; then
+        do_pacman_remove chromaprint fftw
+        do_uninstall "${_check[@]}"
+        do_cmakeinstall -DFFT_LIB=kissfft -DKISSFFT_SOURCE_DIR="$PWD/src/3rdparty/kissfft" -DBUILD_{TOOLS,TESTS}=OFF
+        grep_or_sed 'CHROMAPRINT_NODLL' "$LOCALDESTDIR/lib/pkgconfig/libchromaprint.pc" \
+            '/^Cflags:/a Cflags.private: -DCHROMAPRINT_NODLL\nLibs.private: -lstdc++'
+        do_checkIfExist
     fi
     enabled frei0r && do_addOption --extra-libs=-lpsapi
     enabled libklvanc && do_addOption --extra-libs=-lpthread
