@@ -642,8 +642,15 @@ if { { [[ $ffmpeg != no || $standalone = y ]] && enabled libtesseract; } ||
         do_checkIfExist
     fi
 
-    do_pacman_install xz zstd libdeflate
-    _deps=(libglut.a "$zlib_dir"/lib/libz.a libjpeg.a)
+    _check=(liblzma.{a,pc} lzma.h)
+    if do_vcs "$SOURCE_REPO_XZ"; then
+        do_uninstall include/lzma lib/cmake/liblzma "${_check[@]}"
+        do_cmakeinstall -DXZ_{NLS,DOC}=OFF -DXZ_TOOL_{XZ,XZDEC,LZMADEC,LZMAINFO,SCRIPTS}=OFF
+        do_checkIfExist
+    fi
+
+    do_pacman_install zstd libdeflate
+    _deps=(libglut.a "$zlib_dir"/lib/libz.a libjpeg.a liblzma.a)
     _check=(libtiff{.a,-4.pc})
     [[ $standalone = y ]] && _check+=(bin-global/tiff{cp,dump,info,set,split}.exe)
     if do_vcs "$SOURCE_REPO_LIBTIFF"; then
