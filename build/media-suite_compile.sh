@@ -1311,11 +1311,20 @@ if [[ $sox = y || $sox = both ]]; then
     unset extracommands
 fi
 
+_check=(libspeexdsp.a speexdsp.pc speex/speex_preprocess.h)
+if [[ $sox = ng || $sox = both ]] && do_vcs "$SOURCE_REPO_SPEEXDSP"; then
+    do_pacman_remove speexdsp
+    do_uninstall include/speex/speex{dsp_{config_,}types,_echo,_jitter,_resampler}.h libspeexdsp.la "${_check[@]}"
+    do_autogen
+    do_separate_confmakeinstall --disable-examples
+    do_checkIfExist
+fi
+
 # The _ng suffix lets both versions be installed side by side.
 _check=(bin-audio/sox_ng.exe sox_ng.pc)
 _deps=(libsndfile.a opus.pc "$MINGW_PREFIX"/lib/libmp3lame.a)
 if [[ $sox = ng || $sox = both ]]; then
-    do_pacman_install libmad libid3tag speexdsp
+    do_pacman_install libmad libid3tag
     extracommands=()
     enabled libopus || extracommands+=(--without-opus)
     if do_vcs "$SOURCE_REPO_SOX_NG" sox_ng; then

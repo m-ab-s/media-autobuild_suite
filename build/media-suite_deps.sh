@@ -136,6 +136,7 @@ SOURCE_REPO_SOX=https://git.code.sf.net/p/sox/code
 SOURCE_REPO_SOX_NG=https://codeberg.org/sox_ng/sox_ng.git
 SOURCE_REPO_SPATIALAUDIO=https://github.com/videolabs/libspatialaudio.git
 SOURCE_REPO_SPEEX=https://github.com/xiph/speex.git
+SOURCE_REPO_SPEEXDSP=https://github.com/xiph/speexdsp.git
 SOURCE_REPO_SPIRV_CROSS=https://github.com/KhronosGroup/SPIRV-Cross.git
 SOURCE_REPO_SPIRV_HEADERS=https://github.com/KhronosGroup/SPIRV-Headers.git
 SOURCE_REPO_SRATOM=https://github.com/lv2/sratom.git
