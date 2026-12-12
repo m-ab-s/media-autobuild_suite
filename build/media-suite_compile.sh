@@ -622,6 +622,17 @@ if [[ $exitearly = EE2 ]]; then
     exit 0
 fi
 
+_check=(libjpeg.{a,pc} libturbojpeg.{a,pc} jpeglib.h turbojpeg.h)
+if { [[ $jpegxl = y || $jpegli = y || $libavif = y || $libheif != n ]] ||
+    { [[ $ffmpeg != no || $standalone = y ]] && enabled libtesseract; } ||
+    { [[ $standalone = y ]] && enabled libwebp; } ||
+    { [[ $ffmpeg != no ]] && enabled libjxl; } || ! mpv_disabled lcms2; } &&
+    do_vcs "$SOURCE_REPO_LIBJPEGTURBO"; then
+    do_uninstall include/j{config,error,morecfg}.h lib/cmake/libjpeg-turbo "${_check[@]}"
+    do_cmakeinstall -DENABLE_SHARED=OFF -DWITH_{TOOLS,TESTS}=OFF
+    do_checkIfExist
+fi
+
 if { { [[ $ffmpeg != no || $standalone = y ]] && enabled libtesseract; } ||
     { [[ $standalone = y ]] && enabled libwebp; }; }; then
     _check=(libglut.a glut.pc)
@@ -631,8 +642,8 @@ if { { [[ $ffmpeg != no || $standalone = y ]] && enabled libtesseract; } ||
         do_checkIfExist
     fi
 
-    do_pacman_install libjpeg-turbo xz zstd libdeflate
-    _deps=(libglut.a "$zlib_dir"/lib/libz.a)
+    do_pacman_install xz zstd libdeflate
+    _deps=(libglut.a "$zlib_dir"/lib/libz.a libjpeg.a)
     _check=(libtiff{.a,-4.pc})
     [[ $standalone = y ]] && _check+=(bin-global/tiff{cp,dump,info,set,split}.exe)
     if do_vcs "$SOURCE_REPO_LIBTIFF"; then
@@ -683,7 +694,6 @@ fi
 if { [[ $jpegxl = y ]] || [[ $jpegli = y ]] || { [[ $ffmpeg != no ]] && enabled libjxl; } } ||
     ! mpv_disabled lcms2; then
     do_pacman_remove python-rst2pdf lcms2
-    do_pacman_install libjpeg-turbo
     _check=(liblcms2{,_fast_float}.a lcms2.pc)
     [[ $standalone = y ]] && _check+=(bin-global/{jpg,link,ps,trans}icc.exe)
     [[ $standalone = y ]] && pc_exists libtiff-4 && _check+=(bin-global/tificc.exe)
@@ -1584,7 +1594,7 @@ unset extracommands
 
 if [[ $libavif = y ]]; then
     do_pacman_remove python-rst2pdf
-    do_pacman_install libjpeg-turbo libyuv
+    do_pacman_install libyuv
     _check=(libavif.{a,pc} avif/avif.h)
     [[ $standalone = y ]] && _check+=(bin-video/avif{enc,dec}.exe)
     if { pc_exists "aom" || pc_exists "dav1d" || pc_exists "rav1e" || pc_exists "SvtAv1Enc"; } &&
@@ -2819,8 +2829,6 @@ if [[ $libheif != n ]] &&
     do_vcs "$SOURCE_REPO_LIBHEIF"; then
     do_uninstall bin-video/heif-view.exe "${_check[@]}"
     do_pacman_remove python-rst2pdf
-
-    do_pacman_install libjpeg-turbo
     do_patch https://raw.githubusercontent.com/m-ab-s/mabs-patches/master/libheif/0001-Edit-CMakeLists.patch
     grep_and_sed 'SvtAv1PredStructure' libheif/plugins/encoder_svt.cc 's/SvtAv1PredStructure/PredStructure/g;s/SVT_AV1_PRED_//g'
 
