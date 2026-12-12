@@ -54,12 +54,12 @@ For information about the compiler environment see the wiki, there you also have
         - zlib (see the zlib variants under other tools)
     - Zeranoe-emulating build (in addition to Light)
         - avisynth (AviSynthPlus headers, git; needs avisynth dll installed)
-        - fontconfig (latest release)
+        - fontconfig (git)
         - only one of these TLS libs (including schannel) can be enabled at once:
             - when multiple compatible backends are requested, the suite prefers OpenSSL, libtls, mbedTLS, GnuTLS, then SChannel
             - openssl (MSYS2 package)
                 - OpenSSL 3.0+ (Apache-2.0) is supported with LGPL and GPLv3
-            - libtls (from libressl) (latest release)
+            - libtls (from libressl, git)
                 - needs non-GPL license
             - mbedtls (MSYS2 package)
                 - disabled by default
@@ -72,35 +72,34 @@ For information about the compiler environment see the wiki, there you also have
         - libbluray (git)
             - BD-J support requires installation of Java JDK
             - BD-J support after compilation probably only requires JRE (untested)
-        - libfreetype (latest release)
+        - libfreetype (git)
         - libgsm (MSYS2 package)
         - libharfbuzz (git)
         - libmysofa (git)
             - needed for sofalizer filter
-        - libopencore-amrnb / libopencore-amrwb (MSYS2 package)
-        - libopenjpeg (openjpeg2, MSYS2 package)
-        - libopenmpt (git, Latest OpenMPT branch)
+        - libopencore-amrnb / libopencore-amrwb (git)
+        - libopenjpeg (git)
+        - libopenmpt (git)
         - librav1e (git)
         - libshine (git)
-        - libsnappy (MSYS2 package)
+        - libsnappy (git)
         - libsoxr (git)
         - libspeex (git)
         - libsrt (git)
-        - libtheora (MSYS2 package)
-        - libtwolame (MSYS2 package)
+        - libtheora (git)
+        - libtwolame (git)
         - libvidstab (git)
         - libvmaf (git)
         - libvo-amrwbenc (git)
         - libwebp (git)
         - libxml2 (git)
-        - libxvid (MSYS2 package)
-            - built from git instead if standalone binaries are enabled
+        - libxvid (git)
         - libzimg (git)
     - Full build (in addition to Zeranoe)
         - audiotoolbox (AudioToolboxWrapper, git)
             - requires Apple runtime DLLs, extracted from the latest iTunes installer by the suite
         - cairo (MSYS2 package)
-        - chromaprint (MSYS2 package)
+        - chromaprint (git)
         - cuda-nvcc (needs CUDA SDK installed)
             - needs non-free license
             - disabled by default
@@ -134,7 +133,7 @@ For information about the compiler environment see the wiki, there you also have
         - liblc3 (git)
         - liblcevc-dec (git)
         - liblensfun (git)
-        - libmodplug (MSYS2 package)
+        - libmodplug (git)
         - libmpeghdec (git)
             - needs non-free license
         - liboapv (git)
@@ -231,31 +230,34 @@ For information about the compiler environment see the wiki, there you also have
     - mp4box (git)
     - mpv (git) including in addition to ffmpeg libs:
         - Base build (ffmpegChoice=2 or 3)
-            - ANGLE Headers (git)
-                - requires ANGLE shared libraries from somewhere else (i.e. Chrome, Firefox) for gpu-context=angle support
-            - dvdnav (git)
             - lcms2 (git)
             - libarchive (MSYS2 package)
             - libass (git)
             - libbluray (git)
                 - BD-J support requires installation of Java JDK
                 - BD-J support after compilation probably only requires JRE (untested)
-            - libcdio-paranoia (MSYS2 package) for cdda
             - luajit (git)
             - mujs (git)
             - rubberband (git)
-            - uchardet (MSYS2 package)
+            - uchardet (git)
             - vulkan, shaderc, spirv-cross, libplacebo (git)
             - vapoursynth (R82)
             - libmpv: static, shared (libmpv-2.dll) or both, chosen when asked to build mpv
         - Full build (ffmpegChoice=4)
+            - dvdnav (git)
+            - libcdio-paranoia (MSYS2 package) for cdda
             - openal (git)
             - sdl2 (git) for sdl2-audio, sdl2-video and sdl2-gamepad
+        - Optional
+            - ANGLE headers (git), with -Degl-angle=enabled
+                - requires ANGLE shared libraries from somewhere else (i.e. Chrome, Firefox) for gpu-context=angle support
     - opus-tools (git)
     - rav1e (git)
     - ripgrep (git)
     - rtmpdump (git)
     - sox (git)
+    - sox_ng (git)
+        - maintained fork of sox, installed as sox_ng.exe
     - speex (git)
     - svt-av1 (git)
     - svt-hevc (git)
@@ -263,9 +265,9 @@ For information about the compiler environment see the wiki, there you also have
     - tesseract (git)
     - uvg266 (git)
     - vlc (git)
-        - libebml & libmatroska (git)
+        - libebml & libmatroska (git, v1.x branch)
         - libspatialaudio (git)
-        - medialibrary (git)
+        - medialibrary (git, 0.14.x branch)
         - qt6-static (MSYS2 package)
     - vvenc & vvdec (git)
     - vorbis-tools (git)
@@ -308,7 +310,7 @@ I use some jscript parts from nu774:
 
 Thanks to all of them!
 
-This Windows Batchscript setups a Mingw-w64/GCC compiler environment for building ffmpeg and other media tools under Windows.
+This Windows Batchscript setups a Mingw-w64 GCC or Clang compiler environment for building ffmpeg and other media tools under Windows.
 After building the environment it retrieves and compiles all tools. All tools get static compiled, no external .dlls needed (with some optional exceptions)
 
 The suite uses the MSYS2 UCRT64 environment by default. CLANG64 can be selected as an experimental alternative; it may be less stable than UCRT64.
@@ -368,7 +370,7 @@ If there's some error during compilation follow these steps:
 
 `/build/media-suite_deps.sh`
 
-- This script contains the URLs for each git repo used by `build/media-suite_compile.sh`. These URLs can be appended with `#branch=BRANCH`, `#commit=COMMITHASH`, or `#tag=TAG` to build from a branch, commit, or tag respectively. They can also be replaced to build from forked repositories (For example, changing `SOURCE_REPO_SVTAV1=https://gitlab.com/AOMediaCodec/SVT-AV1.git` to `SOURCE_REPO_SVTAV1=https://github.com/gianni-rosato/svt-av1-psy.git`).
+- This script contains the URLs for each git repo used by `build/media-suite_compile.sh`. These URLs can be appended with `#branch=BRANCH`, `#commit=COMMITHASH`, or `#tag=TAG` to build from a branch, commit, or tag respectively. They can also be replaced to build from forked repositories (For example, changing `SOURCE_REPO_SVTAV1=https://github.com/AOMediaCodec/SVT-AV1.git` to `SOURCE_REPO_SVTAV1=https://github.com/gianni-rosato/svt-av1-psy.git`).
 
 `/build/media-suite_deps_extra.sh`
 
@@ -390,7 +392,7 @@ If there's some error during compilation follow these steps:
 Using custom patches is not officially supported, if you do use custom patches, do not expect much support from this suite. Either go to the patch's author or to a forum for help
 
 - It is assumed that you, the reader, have enough knowledge of bash specifically in order to understand some basic terminology. If not, please look up what you do not know.
-- It is highly recommended to look through the [compile script](build/media-suite_compile.sh) for the exact package you want to modify and cross-reference the functions with the [helper script](build/media-suite_compile.sh) to see what is actually being done.
+- It is highly recommended to look through the [compile script](build/media-suite_compile.sh) for the exact package you want to modify and cross-reference the functions with the [helper script](build/media-suite_helper.sh) to see what is actually being done.
 - Although it is recommended to use the functions provided in the helper script, there is nothing stopping you from using the actual commands.
 
 --------

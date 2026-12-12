@@ -563,8 +563,25 @@ if [[ $mediainfo = y || $bmx = y || $curl != n ]]; then
     fi
 fi
 
+_check=(libbrotli{common,dec,enc}.{a,pc} brotli/decode.h)
+if { [[ $mediainfo = y || $bmx = y || $curl != n || $cyanrip = y || $jpegxl = y ]] ||
+    { [[ $ffmpeg != no ]] && enabled libjxl; }; } &&
+    do_vcs "$SOURCE_REPO_BROTLI"; then
+    do_uninstall include/brotli lib/cmake/brotli "${_check[@]}"
+    do_cmakeinstall -DBROTLI_BUILD_TOOLS=OFF -DBROTLI_DISABLE_TESTS=ON
+    do_checkIfExist
+fi
+
 if [[ $mediainfo = y || $bmx = y || $curl != n || $cyanrip = y ]]; then
-    do_pacman_install brotli nghttp2
+    _check=(libnghttp2.{a,pc} nghttp2/nghttp2.h)
+    if do_vcs "$SOURCE_REPO_NGHTTP2"; then
+        do_uninstall include/nghttp2 lib/cmake/nghttp2 "${_check[@]}"
+        do_cmakeinstall -DENABLE_LIB_ONLY=ON -DBUILD_STATIC_LIBS=ON -DENABLE_DOC=OFF -DBUILD_TESTING=OFF
+        grep_or_sed NGHTTP2_STATICLIB "$LOCALDESTDIR/lib/pkgconfig/libnghttp2.pc" \
+            '/^Cflags:/a Cflags.private: -DNGHTTP2_STATICLIB'
+        do_checkIfExist
+    fi
+
     _check=(libcurl.{a,pc} curl/curl.h)
     case $curl in
     libressl) _deps=(libssl.a) ;;
@@ -622,6 +639,17 @@ if [[ $exitearly = EE2 ]]; then
     exit 0
 fi
 
+_check=(libjpeg.{a,pc} libturbojpeg.{a,pc} jpeglib.h turbojpeg.h)
+if { [[ $jpegxl = y || $jpegli = y || $libavif = y || $libheif != n ]] ||
+    { [[ $ffmpeg != no || $standalone = y ]] && enabled libtesseract; } ||
+    { [[ $standalone = y ]] && enabled libwebp; } ||
+    { [[ $ffmpeg != no ]] && enabled libjxl; } || ! mpv_disabled lcms2; } &&
+    do_vcs "$SOURCE_REPO_LIBJPEGTURBO"; then
+    do_uninstall include/j{config,error,morecfg}.h lib/cmake/libjpeg-turbo "${_check[@]}"
+    do_cmakeinstall -DENABLE_SHARED=OFF -DWITH_{TOOLS,TESTS}=OFF
+    do_checkIfExist
+fi
+
 if { { [[ $ffmpeg != no || $standalone = y ]] && enabled libtesseract; } ||
     { [[ $standalone = y ]] && enabled libwebp; }; }; then
     _check=(libglut.a glut.pc)
@@ -631,8 +659,28 @@ if { { [[ $ffmpeg != no || $standalone = y ]] && enabled libtesseract; } ||
         do_checkIfExist
     fi
 
-    do_pacman_install libjpeg-turbo xz zstd libdeflate
-    _deps=(libglut.a "$zlib_dir"/lib/libz.a)
+    _check=(liblzma.{a,pc} lzma.h)
+    if do_vcs "$SOURCE_REPO_XZ"; then
+        do_uninstall include/lzma lib/cmake/liblzma "${_check[@]}"
+        do_cmakeinstall -DXZ_{NLS,DOC}=OFF -DXZ_TOOL_{XZ,XZDEC,LZMADEC,LZMAINFO,SCRIPTS}=OFF
+        do_checkIfExist
+    fi
+
+    _check=(libzstd.{a,pc} zstd.h)
+    if do_vcs "$SOURCE_REPO_ZSTD"; then
+        do_uninstall include/{zdict,zstd_errors}.h lib/cmake/zstd "${_check[@]}"
+        do_cmakeinstall build/cmake -DZSTD_BUILD_{PROGRAMS,SHARED,TESTS}=OFF
+        do_checkIfExist
+    fi
+
+    _check=(libdeflate.{a,pc} libdeflate.h)
+    if do_vcs "$SOURCE_REPO_LIBDEFLATE"; then
+        do_uninstall lib/cmake/libdeflate "${_check[@]}"
+        do_cmakeinstall -DLIBDEFLATE_BUILD_{SHARED_LIB,GZIP}=OFF
+        do_checkIfExist
+    fi
+
+    _deps=(libglut.a "$zlib_dir"/lib/libz.a libjpeg.a liblzma.a libzstd.a libdeflate.a)
     _check=(libtiff{.a,-4.pc})
     [[ $standalone = y ]] && _check+=(bin-global/tiff{cp,dump,info,set,split}.exe)
     if do_vcs "$SOURCE_REPO_LIBTIFF"; then
@@ -683,7 +731,6 @@ fi
 if { [[ $jpegxl = y ]] || [[ $jpegli = y ]] || { [[ $ffmpeg != no ]] && enabled libjxl; } } ||
     ! mpv_disabled lcms2; then
     do_pacman_remove python-rst2pdf lcms2
-    do_pacman_install libjpeg-turbo
     _check=(liblcms2{,_fast_float}.a lcms2.pc)
     [[ $standalone = y ]] && _check+=(bin-global/{jpg,link,ps,trans}icc.exe)
     [[ $standalone = y ]] && pc_exists libtiff-4 && _check+=(bin-global/tificc.exe)
@@ -699,7 +746,6 @@ if { [[ $jpegxl = y ]] || [[ $jpegli = y ]] || { [[ $ffmpeg != no ]] && enabled 
 fi
 
 if [[ $jpegxl = y ]] || { [[ $ffmpeg != no ]] && enabled libjxl; }; then
-    do_pacman_install brotli
     _deps=(liblcms2.a)
     _check=(libjxl{{,_threads}.a,.pc} jxl/decode.h)
     [[ $jpegxl = y ]] && _check+=(bin-global/{{c,d}jxl,jxlinfo}.exe)
@@ -950,13 +996,35 @@ fi
 set_title "compiling audio tools"
 do_simple_print -p '\n\t'"${orange}Starting $bits compilation of audio tools${reset}"
 
-[[ $sox != n ]] && do_pacman_install wavpack
+_check=(libwavpack.a wavpack.pc wavpack/wavpack.h)
+if [[ $sox != n ]] && do_vcs "$SOURCE_REPO_WAVPACK"; then
+    do_pacman_remove wavpack
+    do_uninstall include/wavpack lib/cmake/WavPack "${_check[@]}"
+    do_cmakeinstall -DWAVPACK_BUILD_PROGRAMS=OFF -DWAVPACK_INSTALL_{CMAKE_MODULE,DOCS}=OFF -DCMAKE_ASM_COMPILER="${CC#ccache }"
+    do_checkIfExist
+fi
+
 if [[ $ffmpeg != no || $sox != n ]]; then
-    enabled_any libopencore-amr{wb,nb} && do_pacman_install opencore-amr
-    if enabled libtwolame; then
-        do_pacman_install twolame
-        do_addOption --extra-cflags=-DLIBTWOLAME_STATIC
+    _check=(libopencore-amr{nb,wb}.a opencore-amr{nb,wb}.pc opencore-amrnb/interf_dec.h opencore-amrwb/dec_if.h)
+    if enabled_any libopencore-amr{wb,nb} && do_vcs "$SOURCE_REPO_OPENCOREAMR" opencore-amr; then
+        do_pacman_remove opencore-amr
+        do_uninstall include/opencore-amr{nb,wb} libopencore-amr{nb,wb}.la "${_check[@]}"
+        do_autoreconf
+        do_separate_confmakeinstall --disable-examples
+        do_checkIfExist
     fi
+    _check=(libtwolame.a twolame.{pc,h})
+    if enabled libtwolame && do_vcs "$SOURCE_REPO_TWOLAME"; then
+        do_pacman_remove twolame
+        do_uninstall libtwolame.la "${_check[@]}"
+        do_autoreconf
+        do_separate_conf --disable-sndfile
+        do_make -C libtwolame
+        do_makeinstall -C libtwolame
+        do_install twolame.pc lib/pkgconfig/
+        do_checkIfExist
+    fi
+    enabled libtwolame && do_addOption --extra-cflags=-DLIBTWOLAME_STATIC
     enabled libmp3lame && do_pacman_install lame
 fi
 
@@ -970,7 +1038,8 @@ if [[ $ffmpeg != no ]] && enabled libilbc &&
 fi
 
 _check=(libogg.a ogg/ogg.h ogg.pc lib/cmake/Ogg/OggConfig.cmake)
-if { [[ $flac = y ]] || enabled libvorbis || { [[ $standalone = y ]] && enabled libspeex; }; } &&
+if { [[ $flac = y || $sox != n ]] || enabled_any libvorbis libtheora ||
+    { [[ $standalone = y ]] && enabled_any libspeex libopus; }; } &&
     do_vcs "$SOURCE_REPO_LIBOGG"; then
     do_uninstall include/ogg libogg.la "${_check[@]}"
     do_cmakeinstall audio -DBUILD_TESTING=OFF
@@ -997,20 +1066,16 @@ if enabled libspeex && do_vcs "$SOURCE_REPO_SPEEX"; then
 fi
 
 _check=(libFLAC{,++}.a flac{,++}.pc)
-[[ $standalone = y ]] && _check+=(bin-audio/flac.exe)
-if [[ $flac = y ]]; then
-    if do_vcs "$SOURCE_REPO_FLAC"; then
-        if [[ $standalone = y ]]; then
-            _check+=(bin-audio/metaflac.exe)
-        fi
-        do_uninstall include/FLAC{,++} share/aclocal/libFLAC{,++}.m4 "${_check[@]}"
-        do_cmakeinstall audio -DBUILD_{DOCS,DOXYGEN,EXAMPLES,TESTING}=OFF -DINSTALL_MANPAGES=OFF
-        do_checkIfExist
-    fi
-elif [[ $sox != n ]] || { [[ $standalone = y ]] && enabled_any libvorbis libopus; }; then
-    do_pacman_install flac
-    grep_and_sed dllimport "$MINGW_PREFIX"/include/FLAC++/export.h \
-        's|__declspec\(dllimport\)||g' "$MINGW_PREFIX"/include/FLAC{,++}/export.h
+[[ $flac = y && $standalone = y ]] && _check+=(bin-audio/{,meta}flac.exe)
+if { [[ $flac = y || $sox != n ]] || { [[ $standalone = y ]] && enabled_any libvorbis libopus; }; } &&
+    do_vcs "$SOURCE_REPO_FLAC"; then
+    do_pacman_remove flac
+    do_uninstall include/FLAC{,++} share/aclocal/libFLAC{,++}.m4 bin-audio/{,meta}flac.exe "${_check[@]}"
+    extracommands=()
+    [[ $flac = y ]] || extracommands+=(-DBUILD_PROGRAMS=OFF)
+    do_cmakeinstall audio -DBUILD_{DOCS,EXAMPLES,TESTING}=OFF -DINSTALL_MANPAGES=OFF "${extracommands[@]}"
+    do_checkIfExist
+    unset extracommands
 fi
 grep_and_sed dllimport "$LOCALDESTDIR"/include/FLAC++/export.h \
         's|__declspec\(dllimport\)||g' "$LOCALDESTDIR"/include/FLAC{,++}/export.h
@@ -1088,7 +1153,7 @@ if enabled libopus && do_vcs "$SOURCE_REPO_OPUS"; then
     do_checkIfExist
 fi
 
-if [[ $standalone = y ]] && enabled libopus; then
+if enabled libopus && [[ $standalone = y || $sox != n ]]; then
     do_pacman_install openssl
     hide_libressl
     do_pacman_remove opusfile
@@ -1105,7 +1170,8 @@ if [[ $standalone = y ]] && enabled libopus; then
 
     _check=(libopusenc.{{,l}a,pc} opus/opusenc.h)
     _deps=(opus.pc)
-    if do_vcs "$SOURCE_REPO_LIBOPUSENC"; then
+    if [[ $standalone = y || $sox = ng || $sox = both ]] && do_vcs "$SOURCE_REPO_LIBOPUSENC"; then
+        do_pacman_remove libopusenc
         do_uninstall "${_check[@]}"
         do_autogen
         do_separate_confmakeinstall --disable-{examples,doc}
@@ -1114,7 +1180,7 @@ if [[ $standalone = y ]] && enabled libopus; then
 
     _check=(bin-audio/opusenc.exe)
     _deps=(opusfile.pc libopusenc.pc)
-    if do_vcs "$SOURCE_REPO_OPUSEXE"; then
+    if [[ $standalone = y ]] && do_vcs "$SOURCE_REPO_OPUSEXE"; then
         _check+=(bin-audio/opus{dec,info}.exe)
         do_uninstall "${_check[@]}"
         do_autogen
@@ -1208,11 +1274,7 @@ if [[ $sox = y || $sox = both ]]; then
     do_pacman_install libmad
     do_pacman_install libid3tag
     extracommands=()
-    if enabled libopus; then
-        [[ $standalone = y ]] || do_pacman_install opusfile
-    else
-        extracommands+=(--without-opus)
-    fi
+    enabled libopus || extracommands+=(--without-opus)
     if do_vcs "$SOURCE_REPO_SOX" sox; then
         do_patch "https://raw.githubusercontent.com/m-ab-s/mabs-patches/master/sox/0001-sox_version-fold-function-into-sox_version_info.patch" am
         do_patch "https://raw.githubusercontent.com/msys2/MINGW-packages/master/mingw-w64-sox/0001-ucrt-no-rewind-pipe.patch"
@@ -1249,18 +1311,22 @@ if [[ $sox = y || $sox = both ]]; then
     unset extracommands
 fi
 
+_check=(libspeexdsp.a speexdsp.pc speex/speex_preprocess.h)
+if [[ $sox = ng || $sox = both ]] && do_vcs "$SOURCE_REPO_SPEEXDSP"; then
+    do_pacman_remove speexdsp
+    do_uninstall include/speex/speex{dsp_{config_,}types,_echo,_jitter,_resampler}.h libspeexdsp.la "${_check[@]}"
+    do_autogen
+    do_separate_confmakeinstall --disable-examples
+    do_checkIfExist
+fi
+
 # The _ng suffix lets both versions be installed side by side.
 _check=(bin-audio/sox_ng.exe sox_ng.pc)
 _deps=(libsndfile.a opus.pc "$MINGW_PREFIX"/lib/libmp3lame.a)
 if [[ $sox = ng || $sox = both ]]; then
-    do_pacman_install libmad libid3tag speexdsp
+    do_pacman_install libmad libid3tag
     extracommands=()
-    if enabled libopus; then
-        # libopusenc is what lets sox_ng write opus, not just read it
-        [[ $standalone = y ]] || do_pacman_install opusfile libopusenc
-    else
-        extracommands+=(--without-opus)
-    fi
+    enabled libopus || extracommands+=(--without-opus)
     if do_vcs "$SOURCE_REPO_SOX_NG" sox_ng; then
         do_uninstall sox_ng.{pc,h} bin-audio/{soxi,play,rec}_ng.exe libsox_ng.{,l}a "${_check[@]}"
         do_autoreconf
@@ -1352,6 +1418,7 @@ if { { [[ $ffmpeg != no ]] &&
     do_uninstall "${_check[@]}"
     do_patch "https://raw.githubusercontent.com/m-ab-s/mabs-patches/master/openal-soft/0001-CMake-Fix-issues-for-mingw-w64.patch" am
     do_patch "https://raw.githubusercontent.com/m-ab-s/mabs-patches/master/openal-soft/0002-CMake-include-gsl-include-for-main-lib-too.patch" am
+    grep_or_sed '<cstdlib>' common/pffft.cpp 's/^#include <cstdint>$/&\n#include <cstdlib>/'
     CC=${CC/ccache /}.bat CXX=${CXX/ccache /}.bat \
         do_cmakeinstall -DLIBTYPE=STATIC -DALSOFT_UTILS=OFF -DALSOFT_EXAMPLES=OFF -DALSOFT_ENABLE_MODULES=OFF \
             -DCMAKE_CXX_SCAN_FOR_MODULES=OFF
@@ -1594,7 +1661,7 @@ unset extracommands
 
 if [[ $libavif = y ]]; then
     do_pacman_remove python-rst2pdf
-    do_pacman_install libjpeg-turbo libyuv
+    do_pacman_install libyuv
     _check=(libavif.{a,pc} avif/avif.h)
     [[ $standalone = y ]] && _check+=(bin-video/avif{enc,dec}.exe)
     if { pc_exists "aom" || pc_exists "dav1d" || pc_exists "rav1e" || pc_exists "SvtAv1Enc"; } &&
@@ -2215,24 +2282,26 @@ else
 fi
 pc_exists x265 && sed -i 's|-lmingwex||g' "$(file_installed x265.pc)"
 
-_check=(libxvidcore.a bin-video/xvid_encraw.exe xvid.h)
-if enabled libxvid && [[ $standalone = y ]] &&
-    do_vcs "$SOURCE_REPO_XVID"; then
+_check=(libxvidcore.a xvid.h)
+[[ $standalone = y ]] && _check+=(bin-video/xvid_encraw.exe)
+if enabled libxvid && do_vcs "$SOURCE_REPO_XVID"; then
     do_pacman_install yasm
     do_patch "https://github.com/m-ab-s/xvid/compare/lighde.patch" am
     do_patch "https://github.com/m-ab-s/xvid/compare/mabs.patch" am
     do_pacman_remove xvidcore
-    do_uninstall "${_check[@]}"
+    do_uninstall bin-video/{libxvidcore.dll,xvid_encraw.exe} "${_check[@]}"
     cd_safe xvidcore/build/generic
     log "bootstrap" ./bootstrap.sh
     do_configure
     do_make
     do_install ../../src/xvid.h include/
     do_install '=build/libxvidcore.a' libxvidcore.a
-    do_install '=build/libxvidcore.dll' bin-video/
-    cd_safe ../../examples
-    do_make xvid_encraw
-    do_install xvid_encraw.exe bin-video/
+    if [[ $standalone = y ]]; then
+        do_install '=build/libxvidcore.dll' bin-video/
+        cd_safe ../../examples
+        do_make xvid_encraw
+        do_install xvid_encraw.exe bin-video/
+    fi
     do_checkIfExist
 fi
 
@@ -2261,7 +2330,14 @@ if enabled libsrt; then
 fi
 
 if enabled librist; then
-    do_pacman_install cjson
+    _check=(libcjson.{a,pc} cjson/cJSON.h)
+    if do_vcs "$SOURCE_REPO_CJSON"; then
+        do_pacman_remove cjson
+        do_uninstall include/cjson lib/cmake/cJSON "${_check[@]}"
+        do_cmakeinstall -DENABLE_{CJSON_TEST,CUSTOM_COMPILER_FLAGS}=OFF
+        do_checkIfExist
+    fi
+
     _check=(librist.{a,pc} librist/librist.h)
     [[ $standalone = y ]] && _check+=(bin-global/rist{sender,receiver,2rist,srppasswd}.exe)
     if do_vcs "$SOURCE_REPO_LIBRIST"; then
@@ -2345,6 +2421,15 @@ if [[ $uvg266 = y ]] &&
     do_checkIfExist
 fi
 
+_check=(nlohmann/json.hpp nlohmann_json.pc)
+if { [[ $vvenc = y ]] || { [[ $ffmpeg != no ]] && enabled libvvenc; }; } &&
+    do_vcs "$SOURCE_REPO_NLOHMANN_JSON" nlohmann-json; then
+    do_pacman_remove nlohmann-json
+    do_uninstall include/nlohmann share/cmake/nlohmann_json "${_check[@]}"
+    do_cmakeinstall -DJSON_BuildTests=OFF -DJSON_Install=ON
+    do_checkIfExist
+fi
+
 _check=(libvvenc.{a,pc}
     lib/cmake/vvenc/vvencConfig.cmake
     vvenc/vvenc.h)
@@ -2357,7 +2442,6 @@ fi
 if [[ $vvenc = y ]] ||
     { [[ $ffmpeg != no ]] && enabled libvvenc; } &&
     do_vcs "$SOURCE_REPO_LIBVVENC"; then
-    do_pacman_install nlohmann-json
     do_uninstall include/vvenc lib/cmake/vvenc "${_check[@]}"
     do_cmakeinstall video -DVVENC_ENABLE_LINK_TIME_OPT=OFF -DVVENC_ENABLE_THIRDPARTY_JSON=SYSTEM "${extracommands[@]}"
     do_checkIfExist
@@ -2593,26 +2677,47 @@ if [[ $ffmpeg != no ]]; then
     do_pacman_remove python-rst2pdf
     do_pacman_install -m texinfo
     enabled libgsm && do_pacman_install gsm
-    enabled libsnappy && do_pacman_install snappy
+    _check=(libsnappy.a snappy{,-c}.h)
+    if enabled libsnappy && do_vcs "$SOURCE_REPO_SNAPPY"; then
+        do_pacman_remove snappy
+        do_uninstall include/snappy-{sinksource,stubs-public}.h lib/cmake/Snappy "${_check[@]}"
+        do_cmakeinstall -DSNAPPY_BUILD_{TESTS,BENCHMARKS}=OFF
+        do_checkIfExist
+    fi
     if { enabled amf || ! disabled_any autodetect amf; } && do_pacman_install amf-headers; then
         do_uninstall include/AMF
-    fi
-    if enabled libxvid && [[ $standalone = n ]]; then
-        do_pacman_install xvidcore
-        [[ -f $MINGW_PREFIX/lib/xvidcore.a ]] && mv -f "$MINGW_PREFIX"/lib/{,lib}xvidcore.a
-        [[ -f $MINGW_PREFIX/lib/xvidcore.dll.a ]] && mv -f "$MINGW_PREFIX"/lib/xvidcore.dll.a{,.dyn}
     fi
     if enabled libssh; then
         do_pacman_install libssh
         grep_or_sed 'LIBSSH_STATIC' "$MINGW_PREFIX/lib/pkgconfig/libssh.pc" \
             $'/^Cflags:/a\\\nCflags.private: -DLIBSSH_STATIC\n/^Libs:/ i\\\nRequires.private: libssl libcrypto zlib\\\nLibs.private: -liphlpapi -lws2_32 -lpthread'
     fi
-    enabled libtheora && do_pacman_install libtheora
+    _check=(libtheora{,enc,dec}.a theora{,enc,dec}.pc theora/theora.h)
+    if enabled libtheora && do_vcs "$SOURCE_REPO_LIBTHEORA"; then
+        do_pacman_remove libtheora
+        do_uninstall include/theora libtheora{,enc,dec}.la "${_check[@]}"
+        do_autogen
+        do_separate_confmakeinstall --disable-{doc,spec,examples}
+        do_checkIfExist
+    fi
     enabled libcaca && do_pacman_install libcaca
     grep_or_sed 'CACA_STATIC' "$MINGW_PREFIX/lib/pkgconfig/caca.pc" \
         $'/^Cflags:/a\\\nCflags.private: -DCACA_STATIC\n/Requires:/s|[[:blank:]]*$| zlib|;s|[[:blank:]]+-lz||'
-    enabled libmodplug && do_addOption --extra-cflags=-DMODPLUG_STATIC && do_pacman_install libmodplug
-    enabled libopenjpeg && do_pacman_install openjpeg2
+    _check=(libmodplug.{a,pc} libmodplug/modplug.h)
+    if enabled libmodplug && do_vcs "$SOURCE_REPO_LIBMODPLUG"; then
+        do_pacman_remove libmodplug
+        do_uninstall include/libmodplug "${_check[@]}"
+        do_cmakeinstall
+        do_checkIfExist
+    fi
+    enabled libmodplug && do_addOption --extra-cflags=-DMODPLUG_STATIC
+    _check=(libopenjp2.{a,pc})
+    if enabled libopenjpeg && do_vcs "$SOURCE_REPO_OPENJPEG"; then
+        do_pacman_remove openjpeg2
+        do_uninstall "$LOCALDESTDIR"/include/openjpeg-* "$LOCALDESTDIR"/lib/cmake/openjpeg-* "${_check[@]}"
+        do_cmakeinstall -DBUILD_CODEC=OFF
+        do_checkIfExist
+    fi
     if enabled libopenh264 && [[ $openh264 != source ]]; then
         do_uninstall q include/wels libopenh264.a openh264.pc
         # We use msys2's package for the header and import library so we don't build it, for licensing reasons
@@ -2642,11 +2747,14 @@ if [[ $ffmpeg != no ]]; then
         rm -f "$LOCALDESTDIR/bin-video/libopenh264.dll.bz2"
         unset _openh264_ver _openh264_dll
     fi
-    if enabled chromaprint; then
-        do_pacman_remove fftw
-        do_pacman_install chromaprint
-        grep_or_sed 'CHROMAPRINT_NODLL' "$MINGW_PREFIX/lib/pkgconfig/libchromaprint.pc" \
-            $'/^Cflags:/a\\\nCflags.private: -DCHROMAPRINT_NODLL'
+    _check=(libchromaprint.{a,pc} chromaprint.h)
+    if enabled chromaprint && do_vcs "$SOURCE_REPO_CHROMAPRINT"; then
+        do_pacman_remove chromaprint fftw
+        do_uninstall "${_check[@]}"
+        do_cmakeinstall -DFFT_LIB=kissfft -DKISSFFT_SOURCE_DIR="$PWD/src/3rdparty/kissfft" -DBUILD_{TOOLS,TESTS}=OFF
+        grep_or_sed 'CHROMAPRINT_NODLL' "$LOCALDESTDIR/lib/pkgconfig/libchromaprint.pc" \
+            '/^Cflags:/a Cflags.private: -DCHROMAPRINT_NODLL\nLibs.private: -lstdc++'
+        do_checkIfExist
     fi
     enabled frei0r && do_addOption --extra-libs=-lpsapi
     enabled libklvanc && do_addOption --extra-libs=-lpthread
@@ -2832,8 +2940,6 @@ if [[ $libheif != n ]] &&
     do_vcs "$SOURCE_REPO_LIBHEIF"; then
     do_uninstall bin-video/heif-view.exe "${_check[@]}"
     do_pacman_remove python-rst2pdf
-
-    do_pacman_install libjpeg-turbo
     do_patch https://raw.githubusercontent.com/m-ab-s/mabs-patches/master/libheif/0001-Edit-CMakeLists.patch
     grep_and_sed 'SvtAv1PredStructure' libheif/plugins/encoder_svt.cc 's/SvtAv1PredStructure/PredStructure/g;s/SVT_AV1_PRED_//g'
 
@@ -2908,7 +3014,13 @@ if [[ $mpv != n ]] && pc_exists libavcodec libavformat libswscale libavfilter; t
         unset _luajit_args
     fi
 
-    ! mpv_disabled uchardet && do_pacman_install uchardet
+    _check=(libuchardet.a uchardet.pc uchardet/uchardet.h)
+    if ! mpv_disabled uchardet && do_vcs "$SOURCE_REPO_UCHARDET"; then
+        do_pacman_remove uchardet
+        do_uninstall include/uchardet lib/cmake/uchardet "${_check[@]}"
+        do_cmakeinstall -DBUILD_BINARY=OFF
+        do_checkIfExist
+    fi
     ! mpv_disabled libarchive && do_pacman_install libarchive
 
     _check=(EGL/egl.h)
@@ -3032,8 +3144,16 @@ fi
 enabled openssl && hide_libressl -R
 
 if [[ $cyanrip = y ]]; then
-    do_pacman_install libcdio-paranoia jansson
+    do_pacman_install libcdio-paranoia
     sed -ri 's;-R[^ ]*;;g' "$MINGW_PREFIX/lib/pkgconfig/libcdio.pc"
+
+    _check=(libjansson.a jansson{.pc,.h,_config.h})
+    if do_vcs "$SOURCE_REPO_JANSSON"; then
+        do_pacman_remove jansson
+        do_uninstall lib/cmake/jansson "${_check[@]}"
+        do_cmakeinstall -DJANSSON_{EXAMPLES,BUILD_DOCS}=OFF -DJANSSON_WITHOUT_TESTS=ON
+        do_checkIfExist
+    fi
 
     _check=(libneon.a neon.pc neon/ne_utils.h)
     if do_vcs "$SOURCE_REPO_NEON"; then
