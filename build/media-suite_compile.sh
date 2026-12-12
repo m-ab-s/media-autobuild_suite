@@ -2665,7 +2665,13 @@ if [[ $ffmpeg != no ]]; then
         do_checkIfExist
     fi
     enabled libmodplug && do_addOption --extra-cflags=-DMODPLUG_STATIC
-    enabled libopenjpeg && do_pacman_install openjpeg2
+    _check=(libopenjp2.{a,pc})
+    if enabled libopenjpeg && do_vcs "$SOURCE_REPO_OPENJPEG"; then
+        do_pacman_remove openjpeg2
+        do_uninstall "$LOCALDESTDIR"/include/openjpeg-* "$LOCALDESTDIR"/lib/cmake/openjpeg-* "${_check[@]}"
+        do_cmakeinstall -DBUILD_CODEC=OFF
+        do_checkIfExist
+    fi
     if enabled libopenh264 && [[ $openh264 != source ]]; then
         do_uninstall q include/wels libopenh264.a openh264.pc
         # We use msys2's package for the header and import library so we don't build it, for licensing reasons
