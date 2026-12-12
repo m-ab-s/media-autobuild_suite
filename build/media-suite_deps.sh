@@ -74,7 +74,7 @@ SOURCE_REPO_LIBQRENCODE=https://github.com/fukuchi/libqrencode.git
 SOURCE_REPO_LIBPNG=https://github.com/pnggroup/libpng.git#branch=libpng16
 SOURCE_REPO_LIBPSL=https://github.com/rockdaboot/libpsl.git
 SOURCE_REPO_LIBRAV1E=https://github.com/xiph/rav1e.git
-SOURCE_REPO_LIBRESSL=https://github.com/libressl-portable/portable.git#tag=LATEST
+SOURCE_REPO_LIBRESSL=https://github.com/libressl-portable/portable.git
 SOURCE_REPO_LIBRIST=https://code.videolan.org/rist/librist.git
 SOURCE_REPO_LIBRSVG=https://gitlab.gnome.org/GNOME/librsvg.git
 SOURCE_REPO_LIBRTMP=https://gitlab.com/m-ab-s/rtmpdump.git
