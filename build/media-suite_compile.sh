@@ -563,8 +563,17 @@ if [[ $mediainfo = y || $bmx = y || $curl != n ]]; then
     fi
 fi
 
+_check=(libbrotli{common,dec,enc}.{a,pc} brotli/decode.h)
+if { [[ $mediainfo = y || $bmx = y || $curl != n || $cyanrip = y || $jpegxl = y ]] ||
+    { [[ $ffmpeg != no ]] && enabled libjxl; }; } &&
+    do_vcs "$SOURCE_REPO_BROTLI"; then
+    do_uninstall include/brotli lib/cmake/brotli "${_check[@]}"
+    do_cmakeinstall -DBROTLI_BUILD_TOOLS=OFF -DBROTLI_DISABLE_TESTS=ON
+    do_checkIfExist
+fi
+
 if [[ $mediainfo = y || $bmx = y || $curl != n || $cyanrip = y ]]; then
-    do_pacman_install brotli nghttp2
+    do_pacman_install nghttp2
     _check=(libcurl.{a,pc} curl/curl.h)
     case $curl in
     libressl) _deps=(libssl.a) ;;
@@ -729,7 +738,6 @@ if { [[ $jpegxl = y ]] || [[ $jpegli = y ]] || { [[ $ffmpeg != no ]] && enabled 
 fi
 
 if [[ $jpegxl = y ]] || { [[ $ffmpeg != no ]] && enabled libjxl; }; then
-    do_pacman_install brotli
     _deps=(liblcms2.a)
     _check=(libjxl{{,_threads}.a,.pc} jxl/decode.h)
     [[ $jpegxl = y ]] && _check+=(bin-global/{{c,d}jxl,jxlinfo}.exe)
