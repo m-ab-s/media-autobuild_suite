@@ -573,7 +573,15 @@ if { [[ $mediainfo = y || $bmx = y || $curl != n || $cyanrip = y || $jpegxl = y 
 fi
 
 if [[ $mediainfo = y || $bmx = y || $curl != n || $cyanrip = y ]]; then
-    do_pacman_install nghttp2
+    _check=(libnghttp2.{a,pc} nghttp2/nghttp2.h)
+    if do_vcs "$SOURCE_REPO_NGHTTP2"; then
+        do_uninstall include/nghttp2 lib/cmake/nghttp2 "${_check[@]}"
+        do_cmakeinstall -DENABLE_LIB_ONLY=ON -DBUILD_STATIC_LIBS=ON -DENABLE_DOC=OFF -DBUILD_TESTING=OFF
+        grep_or_sed NGHTTP2_STATICLIB "$LOCALDESTDIR/lib/pkgconfig/libnghttp2.pc" \
+            '/^Cflags:/a Cflags.private: -DNGHTTP2_STATICLIB'
+        do_checkIfExist
+    fi
+
     _check=(libcurl.{a,pc} curl/curl.h)
     case $curl in
     libressl) _deps=(libssl.a) ;;

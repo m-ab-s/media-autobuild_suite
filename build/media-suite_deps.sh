@@ -104,6 +104,7 @@ SOURCE_REPO_MPEGHDEC=https://github.com/Fraunhofer-IIS/mpeghdec.git
 SOURCE_REPO_MPV=https://github.com/mpv-player/mpv.git
 SOURCE_REPO_MUJS=https://codeberg.org/ccxvii/mujs.git
 SOURCE_REPO_NEON=https://github.com/notroj/neon.git
+SOURCE_REPO_NGHTTP2=https://github.com/nghttp2/nghttp2.git
 SOURCE_REPO_OBUPARSE=https://github.com/dwbuiten/obuparse.git
 SOURCE_REPO_OPENAL=https://github.com/kcat/openal-soft.git
 SOURCE_REPO_OPENAPV=https://github.com/AcademySoftwareFoundation/openapv.git
