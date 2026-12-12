@@ -996,7 +996,14 @@ fi
 set_title "compiling audio tools"
 do_simple_print -p '\n\t'"${orange}Starting $bits compilation of audio tools${reset}"
 
-[[ $sox != n ]] && do_pacman_install wavpack
+_check=(libwavpack.a wavpack.pc wavpack/wavpack.h)
+if [[ $sox != n ]] && do_vcs "$SOURCE_REPO_WAVPACK"; then
+    do_pacman_remove wavpack
+    do_uninstall include/wavpack lib/cmake/WavPack "${_check[@]}"
+    do_cmakeinstall -DWAVPACK_BUILD_PROGRAMS=OFF -DWAVPACK_INSTALL_{CMAKE_MODULE,DOCS}=OFF -DCMAKE_ASM_COMPILER="${CC#ccache }"
+    do_checkIfExist
+fi
+
 if [[ $ffmpeg != no || $sox != n ]]; then
     _check=(libopencore-amr{nb,wb}.a opencore-amr{nb,wb}.pc opencore-amrnb/interf_dec.h opencore-amrwb/dec_if.h)
     if enabled_any libopencore-amr{wb,nb} && do_vcs "$SOURCE_REPO_OPENCOREAMR" opencore-amr; then
