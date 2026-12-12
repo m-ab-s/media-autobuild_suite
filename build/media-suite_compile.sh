@@ -1085,7 +1085,7 @@ if enabled libopus && do_vcs "$SOURCE_REPO_OPUS"; then
     do_checkIfExist
 fi
 
-if [[ $standalone = y ]] && enabled libopus; then
+if enabled libopus && [[ $standalone = y || $sox != n ]]; then
     do_pacman_install openssl
     hide_libressl
     do_pacman_remove opusfile
@@ -1102,7 +1102,7 @@ if [[ $standalone = y ]] && enabled libopus; then
 
     _check=(libopusenc.{{,l}a,pc} opus/opusenc.h)
     _deps=(opus.pc)
-    if do_vcs "$SOURCE_REPO_LIBOPUSENC"; then
+    if [[ $standalone = y ]] && do_vcs "$SOURCE_REPO_LIBOPUSENC"; then
         do_uninstall "${_check[@]}"
         do_autogen
         do_separate_confmakeinstall --disable-{examples,doc}
@@ -1111,7 +1111,7 @@ if [[ $standalone = y ]] && enabled libopus; then
 
     _check=(bin-audio/opusenc.exe)
     _deps=(opusfile.pc libopusenc.pc)
-    if do_vcs "$SOURCE_REPO_OPUSEXE"; then
+    if [[ $standalone = y ]] && do_vcs "$SOURCE_REPO_OPUSEXE"; then
         _check+=(bin-audio/opus{dec,info}.exe)
         do_uninstall "${_check[@]}"
         do_autogen
@@ -1205,11 +1205,7 @@ if [[ $sox = y || $sox = both ]]; then
     do_pacman_install libmad
     do_pacman_install libid3tag
     extracommands=()
-    if enabled libopus; then
-        [[ $standalone = y ]] || do_pacman_install opusfile
-    else
-        extracommands+=(--without-opus)
-    fi
+    enabled libopus || extracommands+=(--without-opus)
     if do_vcs "$SOURCE_REPO_SOX" sox; then
         do_patch "https://raw.githubusercontent.com/m-ab-s/mabs-patches/master/sox/0001-sox_version-fold-function-into-sox_version_info.patch" am
         do_patch "https://raw.githubusercontent.com/msys2/MINGW-packages/master/mingw-w64-sox/0001-ucrt-no-rewind-pipe.patch"
@@ -1254,7 +1250,7 @@ if [[ $sox = ng || $sox = both ]]; then
     extracommands=()
     if enabled libopus; then
         # libopusenc is what lets sox_ng write opus, not just read it
-        [[ $standalone = y ]] || do_pacman_install opusfile libopusenc
+        [[ $standalone = y ]] || do_pacman_install libopusenc
     else
         extracommands+=(--without-opus)
     fi
