@@ -1016,7 +1016,7 @@ if [[ $ffmpeg != no ]] && enabled libilbc &&
 fi
 
 _check=(libogg.a ogg/ogg.h ogg.pc lib/cmake/Ogg/OggConfig.cmake)
-if { [[ $flac = y || $sox != n ]] || enabled libvorbis ||
+if { [[ $flac = y || $sox != n ]] || enabled_any libvorbis libtheora ||
     { [[ $standalone = y ]] && enabled_any libspeex libopus; }; } &&
     do_vcs "$SOURCE_REPO_LIBOGG"; then
     do_uninstall include/ogg libogg.la "${_check[@]}"
@@ -2646,7 +2646,14 @@ if [[ $ffmpeg != no ]]; then
         grep_or_sed 'LIBSSH_STATIC' "$MINGW_PREFIX/lib/pkgconfig/libssh.pc" \
             $'/^Cflags:/a\\\nCflags.private: -DLIBSSH_STATIC\n/^Libs:/ i\\\nRequires.private: libssl libcrypto zlib\\\nLibs.private: -liphlpapi -lws2_32 -lpthread'
     fi
-    enabled libtheora && do_pacman_install libtheora
+    _check=(libtheora{,enc,dec}.a theora{,enc,dec}.pc theora/theora.h)
+    if enabled libtheora && do_vcs "$SOURCE_REPO_LIBTHEORA"; then
+        do_pacman_remove libtheora
+        do_uninstall include/theora libtheora{,enc,dec}.la "${_check[@]}"
+        do_autogen
+        do_separate_confmakeinstall --disable-{doc,spec,examples}
+        do_checkIfExist
+    fi
     enabled libcaca && do_pacman_install libcaca
     grep_or_sed 'CACA_STATIC' "$MINGW_PREFIX/lib/pkgconfig/caca.pc" \
         $'/^Cflags:/a\\\nCflags.private: -DCACA_STATIC\n/Requires:/s|[[:blank:]]*$| zlib|;s|[[:blank:]]+-lz||'
