@@ -649,8 +649,15 @@ if { { [[ $ffmpeg != no || $standalone = y ]] && enabled libtesseract; } ||
         do_checkIfExist
     fi
 
-    do_pacman_install zstd libdeflate
-    _deps=(libglut.a "$zlib_dir"/lib/libz.a libjpeg.a liblzma.a)
+    _check=(libzstd.{a,pc} zstd.h)
+    if do_vcs "$SOURCE_REPO_ZSTD"; then
+        do_uninstall include/{zdict,zstd_errors}.h lib/cmake/zstd "${_check[@]}"
+        do_cmakeinstall build/cmake -DZSTD_BUILD_{PROGRAMS,SHARED,TESTS}=OFF
+        do_checkIfExist
+    fi
+
+    do_pacman_install libdeflate
+    _deps=(libglut.a "$zlib_dir"/lib/libz.a libjpeg.a liblzma.a libzstd.a)
     _check=(libtiff{.a,-4.pc})
     [[ $standalone = y ]] && _check+=(bin-global/tiff{cp,dump,info,set,split}.exe)
     if do_vcs "$SOURCE_REPO_LIBTIFF"; then

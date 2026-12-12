@@ -162,4 +162,5 @@ SOURCE_REPO_ZLIB=https://github.com/madler/zlib.git
 SOURCE_REPO_ZLIBCHROMIUM=https://chromium.googlesource.com/chromium/src/third_party/zlib
 SOURCE_REPO_ZLIBNG=https://github.com/zlib-ng/zlib-ng.git
 SOURCE_REPO_ZLIBRS=https://github.com/trifectatechfoundation/zlib-rs.git
+SOURCE_REPO_ZSTD=https://github.com/facebook/zstd.git
 SOURCE_REPO_ZVBI=https://github.com/zapping-vbi/zvbi.git
