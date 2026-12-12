@@ -50,6 +50,7 @@ SOURCE_REPO_LIBBDPLUS=https://code.videolan.org/videolan/libbdplus.git
 SOURCE_REPO_LIBBLURAY=https://code.videolan.org/videolan/libbluray.git
 SOURCE_REPO_LIBBMX=https://github.com/bbc/bmx.git
 SOURCE_REPO_LIBDE265=https://github.com/strukturag/libde265.git
+SOURCE_REPO_LIBDEFLATE=https://github.com/ebiggers/libdeflate.git
 SOURCE_REPO_LIBDVDNAV=https://code.videolan.org/videolan/libdvdnav.git
 SOURCE_REPO_LIBDVDREAD=https://code.videolan.org/videolan/libdvdread.git
 SOURCE_REPO_LIBEBML=https://github.com/Matroska-Org/libebml.git#branch=v1.x

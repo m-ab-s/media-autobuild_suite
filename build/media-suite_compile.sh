@@ -656,8 +656,14 @@ if { { [[ $ffmpeg != no || $standalone = y ]] && enabled libtesseract; } ||
         do_checkIfExist
     fi
 
-    do_pacman_install libdeflate
-    _deps=(libglut.a "$zlib_dir"/lib/libz.a libjpeg.a liblzma.a libzstd.a)
+    _check=(libdeflate.{a,pc} libdeflate.h)
+    if do_vcs "$SOURCE_REPO_LIBDEFLATE"; then
+        do_uninstall lib/cmake/libdeflate "${_check[@]}"
+        do_cmakeinstall -DLIBDEFLATE_BUILD_{SHARED_LIB,GZIP}=OFF
+        do_checkIfExist
+    fi
+
+    _deps=(libglut.a "$zlib_dir"/lib/libz.a libjpeg.a liblzma.a libzstd.a libdeflate.a)
     _check=(libtiff{.a,-4.pc})
     [[ $standalone = y ]] && _check+=(bin-global/tiff{cp,dump,info,set,split}.exe)
     if do_vcs "$SOURCE_REPO_LIBTIFF"; then
