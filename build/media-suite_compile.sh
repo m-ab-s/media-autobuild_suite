@@ -970,7 +970,8 @@ if [[ $ffmpeg != no ]] && enabled libilbc &&
 fi
 
 _check=(libogg.a ogg/ogg.h ogg.pc lib/cmake/Ogg/OggConfig.cmake)
-if { [[ $flac = y ]] || enabled libvorbis || { [[ $standalone = y ]] && enabled libspeex; }; } &&
+if { [[ $flac = y || $sox != n ]] || enabled libvorbis ||
+    { [[ $standalone = y ]] && enabled_any libspeex libopus; }; } &&
     do_vcs "$SOURCE_REPO_LIBOGG"; then
     do_uninstall include/ogg libogg.la "${_check[@]}"
     do_cmakeinstall audio -DBUILD_TESTING=OFF
@@ -997,20 +998,16 @@ if enabled libspeex && do_vcs "$SOURCE_REPO_SPEEX"; then
 fi
 
 _check=(libFLAC{,++}.a flac{,++}.pc)
-[[ $standalone = y ]] && _check+=(bin-audio/flac.exe)
-if [[ $flac = y ]]; then
-    if do_vcs "$SOURCE_REPO_FLAC"; then
-        if [[ $standalone = y ]]; then
-            _check+=(bin-audio/metaflac.exe)
-        fi
-        do_uninstall include/FLAC{,++} share/aclocal/libFLAC{,++}.m4 "${_check[@]}"
-        do_cmakeinstall audio -DBUILD_{DOCS,DOXYGEN,EXAMPLES,TESTING}=OFF -DINSTALL_MANPAGES=OFF
-        do_checkIfExist
-    fi
-elif [[ $sox != n ]] || { [[ $standalone = y ]] && enabled_any libvorbis libopus; }; then
-    do_pacman_install flac
-    grep_and_sed dllimport "$MINGW_PREFIX"/include/FLAC++/export.h \
-        's|__declspec\(dllimport\)||g' "$MINGW_PREFIX"/include/FLAC{,++}/export.h
+[[ $flac = y && $standalone = y ]] && _check+=(bin-audio/{,meta}flac.exe)
+if { [[ $flac = y || $sox != n ]] || { [[ $standalone = y ]] && enabled_any libvorbis libopus; }; } &&
+    do_vcs "$SOURCE_REPO_FLAC"; then
+    do_pacman_remove flac
+    do_uninstall include/FLAC{,++} share/aclocal/libFLAC{,++}.m4 bin-audio/{,meta}flac.exe "${_check[@]}"
+    extracommands=()
+    [[ $flac = y ]] || extracommands+=(-DBUILD_PROGRAMS=OFF)
+    do_cmakeinstall audio -DBUILD_{DOCS,EXAMPLES,TESTING}=OFF -DINSTALL_MANPAGES=OFF "${extracommands[@]}"
+    do_checkIfExist
+    unset extracommands
 fi
 grep_and_sed dllimport "$LOCALDESTDIR"/include/FLAC++/export.h \
         's|__declspec\(dllimport\)||g' "$LOCALDESTDIR"/include/FLAC{,++}/export.h
