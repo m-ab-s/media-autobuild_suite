@@ -2421,6 +2421,15 @@ if [[ $uvg266 = y ]] &&
     do_checkIfExist
 fi
 
+_check=(nlohmann/json.hpp nlohmann_json.pc)
+if { [[ $vvenc = y ]] || { [[ $ffmpeg != no ]] && enabled libvvenc; }; } &&
+    do_vcs "$SOURCE_REPO_NLOHMANN_JSON" nlohmann-json; then
+    do_pacman_remove nlohmann-json
+    do_uninstall include/nlohmann share/cmake/nlohmann_json "${_check[@]}"
+    do_cmakeinstall -DJSON_BuildTests=OFF -DJSON_Install=ON
+    do_checkIfExist
+fi
+
 _check=(libvvenc.{a,pc}
     lib/cmake/vvenc/vvencConfig.cmake
     vvenc/vvenc.h)
@@ -2433,7 +2442,6 @@ fi
 if [[ $vvenc = y ]] ||
     { [[ $ffmpeg != no ]] && enabled libvvenc; } &&
     do_vcs "$SOURCE_REPO_LIBVVENC"; then
-    do_pacman_install nlohmann-json
     do_uninstall include/vvenc lib/cmake/vvenc "${_check[@]}"
     do_cmakeinstall video -DVVENC_ENABLE_LINK_TIME_OPT=OFF -DVVENC_ENABLE_THIRDPARTY_JSON=SYSTEM "${extracommands[@]}"
     do_checkIfExist
