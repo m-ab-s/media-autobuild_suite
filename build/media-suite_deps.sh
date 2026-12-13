@@ -114,6 +114,7 @@ SOURCE_REPO_OPENCOLORIO=https://github.com/AcademySoftwareFoundation/OpenColorIO
 SOURCE_REPO_OPENCLHEADERS=https://github.com/KhronosGroup/OpenCL-Headers.git
 SOURCE_REPO_OPENCV=https://github.com/opencv/opencv.git#branch=4.x
 SOURCE_REPO_OPENH264=https://github.com/cisco/openh264.git
+SOURCE_REPO_OPENJPEG=https://github.com/uclouvain/openjpeg.git
 SOURCE_REPO_OPUS=https://github.com/xiph/opus.git
 SOURCE_REPO_OPUSEXE=https://github.com/xiph/opus-tools.git
 SOURCE_REPO_OPUSFILE=https://github.com/xiph/opusfile.git
