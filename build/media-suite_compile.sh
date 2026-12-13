@@ -1756,9 +1756,10 @@ fi
 
 _check=(libxavs.a xavs.{h,pc})
 if [[ $ffmpeg != no ]] && enabled libxavs && do_pkgConfig "xavs = 0.1." "0.1" &&
-    do_vcs "$SOURCE_REPO_XAVS"; then
+    do_vcs "$SOURCE_REPO_XAVS" xavs; then
     do_pacman_install yasm
-    do_patch "https://github.com/Distrotech/xavs/pull/1.patch" am
+    do_patch "https://github.com/Distrotech/xavs/commit/8300fbf4918bca2af1af2aee6a337815e90b51e1.patch"
+    do_patch "https://github.com/Distrotech/xavs/pull/1.patch"
     [[ -f libxavs.a ]] && log "distclean" make distclean
     do_uninstall "${_check[@]}"
     sed -i 's|"NUL"|"/dev/null"|g' configure
