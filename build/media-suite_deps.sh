@@ -37,6 +37,7 @@ SOURCE_REPO_GIFSKI=https://github.com/ImageOptim/gifski.git
 SOURCE_REPO_GPAC=https://github.com/gpac/gpac.git
 SOURCE_REPO_HARFBUZZ=https://github.com/harfbuzz/harfbuzz.git
 SOURCE_REPO_HDR10PLUS_TOOL=https://github.com/quietvoid/hdr10plus_tool.git
+SOURCE_REPO_JANSSON=https://github.com/akheron/jansson.git
 SOURCE_REPO_JO=https://github.com/jpmens/jo.git
 SOURCE_REPO_JPEGLI=https://github.com/google/jpegli.git
 SOURCE_REPO_JQ=https://github.com/jqlang/jq.git
