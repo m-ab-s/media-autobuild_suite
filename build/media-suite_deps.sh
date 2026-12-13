@@ -67,6 +67,7 @@ SOURCE_REPO_LIBLC3=https://github.com/google/liblc3.git
 SOURCE_REPO_LIBLSMASH=https://github.com/vimeo/l-smash.git
 SOURCE_REPO_LIBMATROSKA=https://github.com/Matroska-Org/libmatroska.git#branch=v1.x
 SOURCE_REPO_LIBMEDIAINFO=https://github.com/MediaArea/MediaInfoLib.git
+SOURCE_REPO_LIBMODPLUG=https://github.com/Konstanty/libmodplug.git
 SOURCE_REPO_LIBMUSICBRAINZ=https://github.com/metabrainz/libmusicbrainz.git
 SOURCE_REPO_LIBMYSOFA=https://github.com/hoene/libmysofa.git
 SOURCE_REPO_LIBOGG=https://github.com/xiph/ogg.git
