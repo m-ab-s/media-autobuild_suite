@@ -97,9 +97,11 @@ while read -r pkg _ _ _ ignored; do
 done < <(pacman -Qu 2> /dev/null)
 
 if ((${#updates[@]} + ${#core_updates[@]})); then
+    echo
     echo "-------------------------------------------------------------------------------"
     echo "Updating msys2 system and installed packages..."
     echo "-------------------------------------------------------------------------------"
+    echo
 fi
 if ((${#core_updates[@]})); then
     echo "${core_updates[*]}" > /build/update_core
