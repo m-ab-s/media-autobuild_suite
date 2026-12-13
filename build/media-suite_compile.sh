@@ -2330,7 +2330,14 @@ if enabled libsrt; then
 fi
 
 if enabled librist; then
-    do_pacman_install cjson
+    _check=(libcjson.{a,pc} cjson/cJSON.h)
+    if do_vcs "$SOURCE_REPO_CJSON"; then
+        do_pacman_remove cjson
+        do_uninstall include/cjson lib/cmake/cJSON "${_check[@]}"
+        do_cmakeinstall -DENABLE_{CJSON_TEST,CUSTOM_COMPILER_FLAGS}=OFF
+        do_checkIfExist
+    fi
+
     _check=(librist.{a,pc} librist/librist.h)
     [[ $standalone = y ]] && _check+=(bin-global/rist{sender,receiver,2rist,srppasswd}.exe)
     if do_vcs "$SOURCE_REPO_LIBRIST"; then
