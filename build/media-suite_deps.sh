@@ -82,6 +82,7 @@ SOURCE_REPO_LIBRIST=https://code.videolan.org/rist/librist.git
 SOURCE_REPO_LIBRSVG=https://gitlab.gnome.org/GNOME/librsvg.git
 SOURCE_REPO_LIBRTMP=https://gitlab.com/m-ab-s/rtmpdump.git
 SOURCE_REPO_LIBSOXR=https://git.code.sf.net/p/soxr/code
+SOURCE_REPO_LIBTHEORA=https://github.com/xiph/theora.git
 SOURCE_REPO_LIBTIFF=https://gitlab.com/libtiff/libtiff.git
 SOURCE_REPO_LIBVA=https://github.com/intel/libva.git
 SOURCE_REPO_LIBVMAF=https://github.com/Netflix/vmaf.git
