@@ -121,26 +121,61 @@ test_newer() {
     return 1
 }
 
-# check_valid_vcs /build/ffmpeg-git
+vcs_svn() {
+    svn --non-interactive --no-auth-cache --username anonymous --password '' "$@"
+}
+
+# check_valid_vcs /build/ffmpeg-git git
 check_valid_vcs() {
-    [[ -d ${1:-$PWD}/.git ]] &&
-        git -C "${1:-$PWD}/.git" rev-parse HEAD > /dev/null 2>&1
+    case ${2:-git} in
+    git)
+        [[ -d ${1:-$PWD}/.git ]] &&
+            git -C "${1:-$PWD}/.git" rev-parse HEAD > /dev/null 2>&1
+        ;;
+    svn)
+        [[ -d ${1:-$PWD}/.svn ]] &&
+            svn info --depth empty "${1:-$PWD}" > /dev/null 2>&1
+        ;;
+    *) return 1 ;;
+    esac
 }
 
-# vcs_get_current_head /build/ffmpeg-git
+# vcs_get_current_head /build/ffmpeg-git git
 vcs_get_current_head() {
-    git -C "${1:-$PWD}" rev-parse HEAD
+    case ${2:-git} in
+    git) git -C "${1:-$PWD}" rev-parse HEAD ;;
+    svn) svn info --show-item last-changed-revision "${1:-$PWD}" ;;
+    *) return 1 ;;
+    esac
 }
 
-# vcs_test_remote "https://github.com/m-ab-s/media-autobuild_suite.git"
+# vcs_test_remote "https://github.com/m-ab-s/media-autobuild_suite.git" git
 vcs_test_remote() {
-    GIT_TERMINAL_PROMPT=0 git ls-remote -q --refs "$1" > /dev/null 2>&1
+    case ${2:-git} in
+    git) GIT_TERMINAL_PROMPT=0 git ls-remote -q --refs "$1" > /dev/null 2>&1 ;;
+    svn) vcs_svn info "$1" > /dev/null 2>&1 ;;
+    *) return 1 ;;
+    esac
 }
 
 vcs_clean() {
-    GIT_TERMINAL_PROMPT=0 \
-        git -C "${1:-$PWD}" clean -dffxq \
-        -e{recently_{updated,checked},build_successful*,*.{patch,diff},custom_updated,do_not_build,**/ab-suite.*.log} "$@"
+    case ${2:-git} in
+    git)
+        GIT_TERMINAL_PROMPT=0 \
+            git -C "${1:-$PWD}" clean -dffxq \
+            -e{recently_{updated,checked},build_successful*,*.{patch,diff},custom_updated,do_not_build,**/ab-suite.*.log}
+        ;;
+    svn)
+        svn status --no-ignore "${1:-$PWD}" | sed -n 's/^[?I]       //p' |
+            while IFS= read -r path; do
+                case ${path##*/} in
+                recently_updated | recently_checked | build_successful* | *.patch | *.diff | custom_updated | do_not_build | ab-suite.*.log) ;;
+                *) rm -rf -- "$path" ;;
+                esac
+            done
+        ;;
+    *) return 1 ;;
+    esac
 }
 
 # vcs_get_latest_tag "libopenmpt-*"
@@ -155,8 +190,12 @@ vcs_get_latest_tag() {
     fi
 }
 
-# vcs_set_url https://github.com/FFmpeg/FFmpeg.git
+# vcs_set_url https://github.com/FFmpeg/FFmpeg.git git
 vcs_set_url() {
+    if [[ $2 == svn ]]; then
+        [[ $(svn info --show-item url) == "$1" ]] || vcs_svn relocate "$1"
+        return
+    fi
     local conf
     conf=$'\n'$(git config --get-regexp '^remote\.origin\.(url|fetch|followremotehead)$')$'\n'
     if [[ $conf != *$'\n'"remote.origin.url $1"$'\n'* ]] && vcs_test_remote "$1"; then
@@ -168,21 +207,27 @@ vcs_set_url() {
         git config remote.origin.followremotehead always
 }
 
-# vcs_clone https://gitlab.com/libtiff/libtiff.git tiff v4.1.0
+# vcs_clone https://gitlab.com/libtiff/libtiff.git tiff v4.1.0 git
 vcs_clone() (
     set -x
-    vcsURL=$1 vcsFolder=${2:-$(basename "$vcsURL" .git)}
+    vcsURL=$1 vcsFolder=${2:-$(basename "$vcsURL" .git)} vcsType=${4:-git}
     [[ -z $vcsURL ]] && return 1
 
-    check_valid_vcs "$vcsFolder-git" && return 0
-    rm -rf "$vcsFolder-git"
-    case $- in
-    *i*) unset GIT_TERMINAL_PROMPT ;;
-    *) export GIT_TERMINAL_PROMPT=0 ;;
+    check_valid_vcs "$vcsFolder-$vcsType" "$vcsType" && return 0
+    rm -rf "$vcsFolder-$vcsType"
+    case $vcsType in
+    git)
+        case $- in
+        *i*) unset GIT_TERMINAL_PROMPT ;;
+        *) export GIT_TERMINAL_PROMPT=0 ;;
+        esac
+        git clone --filter=tree:0 "$vcsURL" "$vcsFolder-git"
+        git -C "$vcsFolder-git" reset --hard "${3:-origin/HEAD}"
+        ;;
+    svn) vcs_svn checkout -q -r "${3:-HEAD}" "$vcsURL" "$vcsFolder-svn" ;;
+    *) return 1 ;;
     esac
-    git clone --filter=tree:0 "$vcsURL" "$vcsFolder-git"
-    git -C "$vcsFolder-git" reset --hard "${3:-origin/HEAD}"
-    check_valid_vcs "$vcsFolder-git"
+    check_valid_vcs "$vcsFolder-$vcsType" "$vcsType"
 )
 
 vcs_get_merge_base() {
@@ -191,9 +236,36 @@ vcs_get_merge_base() {
 
 vcs_reset() (
     set -x
-    git checkout --no-track -fB ab-suite "$(vcs_get_latest_tag "$1")"
-    git log --oneline --no-merges --no-color -n 1 | tee /dev/null
+    case ${2:-git} in
+    git)
+        git checkout --no-track -fB ab-suite "$(vcs_get_latest_tag "$1")"
+        git log --oneline --no-merges --no-color -n 1 | tee /dev/null
+        ;;
+    svn)
+        svn revert -R -q .
+        vcs_svn update --force -r "$1"
+        ;;
+    *) return 1 ;;
+    esac
 )
+
+# vcs_log 2195 2203 svn
+vcs_log() {
+    case ${3:-git} in
+    git) git log --no-merges --pretty="%ci: %an - %h%n    %s" "$1..$2" ;;
+    svn)
+        (($2 > $1)) || return 0
+        vcs_svn log -r "$2:$(($1 + 1))" | awk '
+            function flush() { if (rev != "") printf "%s: %s - %s\n    %s\n", date, author, rev, msg; rev = "" }
+            /^-{72}$/ { flush(); state = 1; next }
+            state == 1 { split($0, f, / \| /); rev = f[1]; author = f[2]; date = substr(f[3], 1, 25); msg = ""; state = 2; next }
+            state == 2 { state = 3; next }
+            state == 3 { msg = $0; state = 4 }
+            END { flush() }'
+        ;;
+    *) return 1 ;;
+    esac
+}
 
 vcs_fetch() (
     set -x
@@ -201,12 +273,12 @@ vcs_fetch() (
     git fetch --all -Ppft $unshallow
 )
 
-# do_mabs_clone "$vcsURL" "$vcsFolder" "$ref"
+# do_mabs_clone "$vcsURL" "$vcsFolder" "$ref" "$vcsType"
 # For internal use for fallback links
 do_mabs_clone() {
-    vcs_test_remote "$1" &&
-        log -q git.clone vcs_clone "$1" "$2" "$3"
-    check_valid_vcs "$2-git"
+    vcs_test_remote "$1" "$4" &&
+        log -q "${4:-git}.clone" vcs_clone "$1" "$2" "$3" "$4"
+    check_valid_vcs "$2-${4:-git}" "$4"
 }
 
 vcs_ref_to_hash() (
@@ -226,10 +298,13 @@ vcs_ref_to_hash() (
 # get source from VCS
 # example:
 #   do_vcs "url#branch|revision|tag|commit=NAME[ folder]" "folder"
+#   do_vcs "svn::url#revision=NUMBER" "folder"
 do_vcs() {
-    local vcsURL=${1#*::} vcsFolder=$2 vcsCheck=("${_check[@]}")
+    local vcsType=${1%%::*} vcsURL=${1#*::} vcsFolder=$2 vcsCheck=("${_check[@]}")
     local vcsBranch=${vcsURL#*#} ref=origin/HEAD commit='' refmsg=''
     local deps=("${_deps[@]}") && unset _deps
+    [[ $vcsType == "$1" ]] && vcsType=git
+    [[ $vcsType == svn ]] && ref=HEAD
     [[ $vcsBranch == "$vcsURL" ]] && unset vcsBranch
     local vcsPotentialFolder=${vcsURL#* }
     if [[ -z $vcsFolder ]] && [[ $vcsPotentialFolder != "$vcsURL" ]]; then
@@ -247,79 +322,85 @@ do_vcs() {
 
     cd_safe "$LOCALBUILDDIR"
 
-    rm -f "$vcsFolder-git/custom_updated"
+    rm -f "$vcsFolder-$vcsType/custom_updated"
 
-    check_custom_patches "$vcsFolder-git"
+    check_custom_patches "$vcsFolder-$vcsType"
 
     extra_script pre vcs
 
     # try to see if we can "resolve" the currently provided ref to a commit,
     # excluding special tags that we will resolve later. Ignore it if it's
     # a specific head.
-    case $ref in
-    LATEST | GREATEST | *\**) ;;
-    origin/HEAD | origin/* | HEAD) ;;
-    *) ref=$(vcs_ref_to_hash "$vcsURL" "$ref" "$vcsFolder") ;;
-    esac
+    if [[ $vcsType == git ]]; then
+        case $ref in
+        LATEST | GREATEST | *\**) ;;
+        origin/HEAD | origin/* | HEAD) ;;
+        *) ref=$(vcs_ref_to_hash "$vcsURL" "$ref" "$vcsFolder") ;;
+        esac
+    fi
 
     if [[ -n $commit ]]; then
         ref=$commit
         refmsg="with ref $ref"
     fi
 
-    if ! check_valid_vcs "$vcsFolder-git"; then
-        rm -rf "$vcsFolder-git"
-        do_print_progress "  Running git clone for $vcsFolder $refmsg"
-        if ! do_mabs_clone "$vcsURL" "$vcsFolder" "$ref"; then
-            echo "$vcsFolder git seems to be down"
+    if ! check_valid_vcs "$vcsFolder-$vcsType" "$vcsType"; then
+        rm -rf "$vcsFolder-$vcsType"
+        do_print_progress "  Running $vcsType clone for $vcsFolder $refmsg"
+        if ! do_mabs_clone "$vcsURL" "$vcsFolder" "$ref" "$vcsType"; then
+            echo "$vcsFolder $vcsType seems to be down"
             echo "Try again later or <Enter> to continue"
             do_prompt "if you're sure nothing depends on it."
             unset_extra_script
             return 1
         fi
-        touch "$vcsFolder-git"/recently_{updated,checked}
+        touch "$vcsFolder-$vcsType"/recently_{updated,checked}
     fi
 
-    cd_safe "$vcsFolder-git"
+    cd_safe "$vcsFolder-$vcsType"
 
     if [[ $ffmpegUpdate == onlyFFmpeg && $vcsFolder != ffmpeg && $vcsFolder != mpv ]] &&
         files_exist "${vcsCheck[@]:-$vcsFolder.pc}"; then
-        do_print_status "${vcsFolder} git" "$green" "Already built"
+        do_print_status "$vcsFolder $vcsType" "$green" "Already built"
         unset_extra_script
         return 1
     fi
 
-    vcs_set_url "$vcsURL"
-    log -q git.fetch vcs_fetch
-    oldHead=$(vcs_get_merge_base "$ref")
-    do_print_progress "  Running git update for $vcsFolder $refmsg"
-    log -q git.reset vcs_reset "$ref"
-    newHead=$(vcs_get_current_head "$PWD")
+    vcs_set_url "$vcsURL" "$vcsType"
+    if [[ $vcsType == svn ]]; then
+        oldHead=$(vcs_get_current_head "$PWD" svn)
+    else
+        log -q git.fetch vcs_fetch
+        oldHead=$(vcs_get_merge_base "$ref")
+    fi
+    do_print_progress "  Running $vcsType update for $vcsFolder $refmsg"
+    log -q "$vcsType.reset" vcs_reset "$ref" "$vcsType"
+    newHead=$(vcs_get_current_head "$PWD" "$vcsType")
 
-    vcs_clean
+    vcs_clean "$PWD" "$vcsType"
 
     if [[ $oldHead != "$newHead" || -f custom_updated ]]; then
         touch recently_updated
         rm -f ./build_successful64bit{,_*}
         {
             echo "$vcsFolder"
-            git log --no-merges --pretty="%ci: %an - %h%n    %s" "$oldHead..$newHead"
+            vcs_log "$oldHead" "$newHead" "$vcsType"
             echo
         } >> "$LOCALBUILDDIR/newchangelog"
-        do_print_status "┌ $vcsFolder git" "$orange" "Updates found"
+        do_print_status "┌ $vcsFolder $vcsType" "$orange" "Updates found"
     elif [[ -f recently_updated && ! -f build_successful$bits${flavor:+_$flavor} ]]; then
-        do_print_status "┌ $vcsFolder git" "$orange" "Recently updated"
+        do_print_status "┌ $vcsFolder $vcsType" "$orange" "Recently updated"
     elif [[ -n ${vcsCheck[*]} ]] && ! files_exist "${vcsCheck[@]}"; then
-        do_print_status "┌ $vcsFolder git" "$orange" "Files missing"
+        do_print_status "┌ $vcsFolder $vcsType" "$orange" "Files missing"
     elif [[ -n ${deps[*]} ]] && test_newer installed "${deps[@]}" "${vcsCheck[0]}"; then
-        do_print_status "┌ $vcsFolder git" "$orange" "Newer dependencies"
+        do_print_status "┌ $vcsFolder $vcsType" "$orange" "Newer dependencies"
     else
-        do_print_status "$vcsFolder git" "$green" "Up-to-date"
+        do_print_status "$vcsFolder $vcsType" "$green" "Up-to-date"
         [[ ! -f recompile ]] && {
             unset_extra_script
             return 1
         }
-        do_print_status "┌ $vcsFolder git" "$orange" "Forcing recompile"
+        do_print_status "┌ $vcsFolder $vcsType" "$orange" "Forcing recompile"
         do_print_status prefix "$bold├$reset " "Found recompile flag" "$orange" "Recompiling"
     fi
     extra_script post vcs

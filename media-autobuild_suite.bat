@@ -101,7 +101,7 @@ set build=%instdir%\build
 if not exist %build% mkdir %build%
 
 set msyspackages=autoconf-archive autogen base base-devel dos2unix filesystem msys2-runtime pacutils ^
-winpty
+subversion winpty
 
 set mingwpackages=7zip autotools ccache cmake dlfcn git meson nasm ninja toolchain
 
@@ -1442,7 +1442,7 @@ if [0]==[%deleteSourceINI%] (
     echo. 1 = Yes [recommended]
     echo. 2 = No
     echo.
-    echo. This will save a bit of space for libraries not compiled from git.
+    echo. This will save a bit of space for libraries not compiled from git/svn.
     echo.
     echo -------------------------------------------------------------------------------
     echo -------------------------------------------------------------------------------
