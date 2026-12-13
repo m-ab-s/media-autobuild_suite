@@ -124,6 +124,7 @@ SOURCE_REPO_SDL2_COMPAT=https://github.com/libsdl-org/sdl2-compat.git
 SOURCE_REPO_SERD=https://github.com/drobilla/serd.git
 SOURCE_REPO_SHADERC=https://github.com/google/shaderc.git
 SOURCE_REPO_SHINE=https://github.com/toots/shine.git
+SOURCE_REPO_SNAPPY=https://github.com/google/snappy.git
 SOURCE_REPO_SNDFILE=https://github.com/libsndfile/libsndfile.git
 SOURCE_REPO_SORD=https://github.com/drobilla/sord.git
 SOURCE_REPO_SOX=https://git.code.sf.net/p/sox/code
