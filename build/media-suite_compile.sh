@@ -1870,7 +1870,7 @@ if [[ $mediainfo = y ]]; then
         CC="${CC##ccache }" CXX="${CXX##ccache }" \
         CFLAGS+=" $($PKG_CONFIG --cflags libzen)" \
         LDFLAGS+=" $($PKG_CONFIG --cflags --libs libzen)" \
-            do_cmakeinstall Project/CMake -DBUILD_ZLIB=off -DBUILD_ZENLIB=off
+            do_cmakeinstall Project/CMake -DBUILD_ZLIB=off -DBUILD_ZENLIB=off -DBUILD_BROTLI=off
         do_checkIfExist
     fi
     fix_cmake_crap_exports "$LOCALDESTDIR/lib/cmake/mediainfolib"
