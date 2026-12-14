@@ -3025,11 +3025,8 @@ if [[ $bmx = y ]]; then
     _check=(bin-video/{bmxtranswrap,{h264,mov,vc2}dump,mxf2raw,raw2bmx}.exe)
     _deps=(liburiparser.a)
     if do_vcs "$SOURCE_REPO_LIBBMX"; then
-        (
-            pushd deps/libMXF >/dev/null
-            do_patch "https://github.com/bbc/libMXF/commit/0a9d2129f2a883d600369b031e1ee29dc808a193.patch" am
-            popd >/dev/null
-        ) || do_exit_prompt "Did you delete the libMXF folder?"
+        do_patch "https://github.com/1480c1/bmx/commit/02876a91c58eb82f90eb7c62d06c4a8380f10ae2.patch" am
+        do_patch "https://github.com/1480c1/bmx/commit/846a4f1b2de44b0af60ccb4a1f94d8f533ff8733.patch" am
         do_uninstall libbmx-0.1.{{,l}a,pc} bin-video/bmxparse.exe \
             include/bmx-0.1 "${_check[@]}"
         do_cmakeinstall video -DUNIX=OFF -DBMX_BUILD_TESTING=OFF -DBMX_BUILD_WITH_LIBCURL=OFF -DLIBMXF_BUILD_TOOLS=OFF -DLIBMXF_BUILD_MXFDUMP=OFF
