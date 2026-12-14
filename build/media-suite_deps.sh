@@ -7,7 +7,12 @@ SOURCE_REPO_ANGLE=https://chromium.googlesource.com/angle/angle
 SOURCE_REPO_ARIBB24=https://github.com/nkoriyama/aribb24.git
 SOURCE_REPO_ARIBCAPTION=https://github.com/xqq/libaribcaption.git
 SOURCE_REPO_AUDIOTOOLBOX=https://github.com/cynagenautes/AudioToolboxWrapper.git
-SOURCE_REPO_AV1AN=https://github.com/rust-av/Av1an.git
+# Av1an's default branch ("main") is the Condor rewrite (av1an 1.0.0, 2026-11),
+# which unconditionally depends on ffms2-sys (needs ffms2 via pkg-config) and
+# ort (prebuilt ONNX Runtime, MSVC only); neither builds for x86_64-pc-windows-gnu.
+# Track the legacy 0.6.x codebase on "master" until the suite supports Condor.
+# See https://github.com/m-ab-s/media-autobuild_suite/issues/3249
+SOURCE_REPO_AV1AN=https://github.com/rust-av/Av1an.git#branch=master
 SOURCE_REPO_AVISYNTH=https://github.com/AviSynth/AviSynthPlus.git
 SOURCE_REPO_CODEC2=https://github.com/drowe67/codec2.git
 SOURCE_REPO_CURL=https://github.com/curl/curl.git
