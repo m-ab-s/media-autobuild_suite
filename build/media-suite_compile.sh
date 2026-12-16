@@ -1970,7 +1970,8 @@ if [[ $mp4box = y ]] && do_vcs "$SOURCE_REPO_GPAC"; then
     # Disable passing rpath to the linker, as it's a no-op with ld, but an error with lld
     find . -name "Makefile" -exec grep -q rpath {} \; -exec sed -i '/^LINKFLAGS.*-rpath/s/^/#/' {} +
     LIBRARY_PATH="$(cygpath -pm "$LOCALDESTDIR/lib:$MINGW_PREFIX/lib")" \
-        do_separate_conf --static-bin --static-build --static-modules
+        do_separate_conf --static-bin --static-build --static-modules \
+        --extra-cflags=-DGNUTLS_INTERNAL_BUILD
     do_make
     log "install" make install-lib
     do_install bin/gcc/MP4Box.exe bin/gcc/gpac.exe bin-video/
