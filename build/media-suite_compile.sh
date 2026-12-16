@@ -3045,7 +3045,10 @@ if [[ $cyanrip = y ]]; then
         do_patch "https://github.com/notroj/neon/pull/69.patch" am
         do_uninstall include/neon "${_check[@]}"
         do_autogen
-        do_separate_confmakeinstall --disable-{nls,debug,webdav}
+        do_separate_conf --disable-{nls,debug,webdav}
+        do_make
+        # git checkouts lack the generated docs that install-docs requires
+        log "install" make install-lib install-headers install-config
         do_checkIfExist
     fi
 
