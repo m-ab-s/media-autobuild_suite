@@ -3098,7 +3098,7 @@ if [[ $cyanrip = y ]]; then
                 --enable-parser=png,mjpeg --enable-decoder=mjpeg,png \
                 --enable-demuxer=image2,singlejpeg \
                 --enable-{bzlib,zlib,lzma,iconv} \
-                --enable-filter=hdcd \
+                --enable-filter=hdcd,aemphasis,ebur128,anullsink,aresample \
                 "${cyan_ffmpeg_opts[@]}"
             do_makeinstall
             files_exist "${_check[@]}" && touch ../"build_successful${bits}_cyan"
