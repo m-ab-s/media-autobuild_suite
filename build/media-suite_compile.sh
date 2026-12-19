@@ -2548,6 +2548,7 @@ if [[ $ffmpeg != no ]] && enabled whisper &&
     do_vcs "$SOURCE_REPO_WHISPER"; then
     do_uninstall "$LOCALDESTDIR"/include/ggml*.h include/{gguf,parakeet}.h \
         lib/cmake/{ggml,parakeet,whisper} lib{ggml-vulkan,parakeet}.a parakeet.pc "${_check[@]}"
+    do_patch "https://raw.githubusercontent.com/m-ab-s/mabs-patches/master/whisper.cpp/0001-vulkan-convert-bf16-P-to-float-for-the-coopmat1-FA-r.patch" am
     sed -i '/CMAKE_STATIC_LIBRARY_PREFIX ""/d' ggml/CMakeLists.txt
     case $CC in
     *clang)
