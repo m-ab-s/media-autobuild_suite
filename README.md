@@ -180,6 +180,7 @@ For information about the compiler environment see the wiki, there you also have
             - disabled by default
             - CPU-only build, without CUDA or DirectML
             - requires onnxruntime.dll, which is installed next to ffmpeg.exe
+            - telemetry is turned off unless `ORT_DISABLE_TELEMETRY` is already set, set it to `0` to keep it on
         - libopenh264 (official binaries)
             - disabled by default
             - OpenH264 Video Codec provided by Cisco Systems, Inc.
