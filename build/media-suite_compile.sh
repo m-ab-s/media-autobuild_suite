@@ -2780,6 +2780,10 @@ if [[ $ffmpeg != no ]]; then
         enabled libopenvino && grep_or_sed '<windows.h>' libavfilter/dnn/dnn_backend_openvino.c \
             's|^#include <openvino/c/openvino.h>|#include <windows.h>\n&|'
 
+        # ORT sends telemetry unless ORT_DISABLE_TELEMETRY is set before the first OrtEnv
+        enabled libonnxruntime && grep_or_sed ORT_DISABLE_TELEMETRY libavfilter/dnn/dnn_backend_onnx.c \
+            's|^( *)status = g_ort->CreateEnv\(|\1if (!GetEnvironmentVariableA("ORT_DISABLE_TELEMETRY", NULL, 0))\n\1    SetEnvironmentVariableA("ORT_DISABLE_TELEMETRY", "1");\n&|'
+
         # Bypass ffmpeg check for audiotoolbox
         enabled audiotoolbox && do_addOption --extra-libs=-lAudioToolboxWrapper && do_addOption --disable-outdev=audiotoolbox &&
             do_addOption FFMPEG_OPTS_SHARED --extra-libs=-lAudioToolboxWrapper && do_addOption FFMPEG_OPTS_SHARED --disable-outdev=audiotoolbox &&
