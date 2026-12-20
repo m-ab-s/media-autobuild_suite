@@ -657,7 +657,7 @@ if { { [[ $ffmpeg != no || $standalone = y ]] && enabled libtesseract; } ||
         grep_or_sed 'Requires.private' libtiff-4.pc.in \
             '/Libs:/ a\Requires.private: libjpeg liblzma zlib libzstd glut'
         LDFLAGS+=" $($PKG_CONFIG --libs zlib)" CFLAGS+=" -DFREEGLUT_STATIC $($PKG_CONFIG --cflags zlib)" \
-            do_cmakeinstall global -D{webp,jbig,lerc}=OFF -Djpeg-prefer-standard=ON \
+            do_cmakeinstall global -D{webp,jbig,lerc,jpeg2000}=OFF -Djpeg-prefer-standard=ON \
             -DCMAKE_CXX_COMPILER="$LOCALDESTDIR/bin/${CXX#ccache }.bat" "${extracommands[@]}"
         do_checkIfExist
         unset extracommands
