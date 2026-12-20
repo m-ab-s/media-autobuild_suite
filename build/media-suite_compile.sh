@@ -1357,13 +1357,11 @@ if { { [[ $ffmpeg != no ]] &&
     do_vcs "$SOURCE_REPO_OPENAL"; then
     do_uninstall "${_check[@]}"
     do_patch "https://raw.githubusercontent.com/m-ab-s/mabs-patches/master/openal-soft/0001-CMake-Fix-issues-for-mingw-w64.patch" am
-    do_patch "https://raw.githubusercontent.com/m-ab-s/mabs-patches/master/openal-soft/0002-CMake-include-gsl-include-for-main-lib-too.patch" am
     grep_or_sed '<cstdlib>' common/pffft.cpp 's/^#include <cstdint>$/&\n#include <cstdlib>/'
     CC=${CC/ccache /}.bat CXX=${CXX/ccache /}.bat \
         do_cmakeinstall -DLIBTYPE=STATIC -DALSOFT_UTILS=OFF -DALSOFT_EXAMPLES=OFF -DALSOFT_ENABLE_MODULES=OFF \
             -DCMAKE_CXX_SCAN_FOR_MODULES=OFF
-    sed -i -e 's/Libs.private.*/& -luuid -lole32/' \
-        -e '/^Cflags:/a Cflags.private: -DAL_LIBTYPE_STATIC' \
+    sed -i 's/Libs.private.*/& -luuid -lole32/' \
         "$LOCALDESTDIR/lib/pkgconfig/openal.pc" # uuid is for FOLDERID_* stuff
     do_checkIfExist
 fi
@@ -2146,7 +2144,6 @@ _check=(libx265.a x265.pc x265{,_config}.h)
 if { [[ $x265 != n ]] || { [[ $ffmpeg != no ]] && enabled libx265; }; } &&
     do_vcs "$SOURCE_REPO_X265"; then
     grep_and_sed CMAKE_CXX_IMPLICIT_LINK_LIBRARIES source/CMakeLists.txt 's|\$\{CMAKE_CXX_IMPLICIT_LINK_LIBRARIES\}||g'
-    grep_or_sed cstdint source/dynamicHDR10/json11/json11.cpp "/cstdlib/ i\#include <cstdint>"
     do_uninstall libx265{_main10,_main12}.a bin-video/libx265_main{10,12}.dll "${_check[@]}"
     build_x265() {
         create_build_dir
@@ -2221,7 +2218,6 @@ EOF
 else
     pc_exists x265 || do_removeOption "--enable-libx265"
 fi
-pc_exists x265 && sed -i 's|-lmingwex||g' "$(file_installed x265.pc)"
 
 _check=(libxvidcore.a bin-video/xvid_encraw.exe xvid.h)
 if enabled libxvid && [[ $standalone = y ]] &&
