@@ -45,7 +45,7 @@ The diff may contain more than your changes so if you want to apply them again, 
 
 After reapplying the changes, run `git commit` so your changes are kept in that branch.
 
-Now everytime you want to update the suite, all you'll have to do is:
+Now every time you want to update the suite, all you'll have to do is:
 
 1. `git checkout master`
 2. `git pull origin master`
