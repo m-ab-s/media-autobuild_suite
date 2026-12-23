@@ -2544,6 +2544,7 @@ if [[ $ffmpeg != no ]] && enabled whisper &&
     do_vcs "$SOURCE_REPO_WHISPER"; then
     do_uninstall "$LOCALDESTDIR"/include/ggml*.h include/{gguf,parakeet}.h \
         lib/cmake/{ggml,parakeet,whisper} lib{ggml-vulkan,parakeet}.a parakeet.pc "${_check[@]}"
+    sed -i 's/\] += \(Pf.*\);/] += float(\1);/' ggml/src/ggml-vulkan/vulkan-shaders/flash_attn_cm1.comp
     sed -i '/CMAKE_STATIC_LIBRARY_PREFIX ""/d' ggml/CMakeLists.txt
     case $CC in
     *clang)
